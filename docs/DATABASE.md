@@ -1,6 +1,6 @@
 # NEXUS — Data Model (DATABASE.md)
 
-**Status:** Draft v1.0 — pending approval of items in [§14 Decisions Requiring Approval](#14-decisions-requiring-approval)
+**Status:** Draft v1.0 — all items in [§14 Decisions Requiring Approval](#14-decisions-requiring-approval) approved by the project owner on 2026-11-29
 **Sources of truth:** `PRD.md` (data requirements §8, journeys §2), `ARCHITECTURE.md` (database interaction §9, security §14)
 **Owner:** Person 4 (Database & API). Person 2 reviews every migration; Person 3 reviews the seed graph. Full ownership and contracts IC3/IC6: `AGENTS.md` §15.
 
@@ -676,14 +676,14 @@ These refine earlier documents; update them when this file is approved.
 
 ## 14. Decisions Requiring Approval
 
-| # | Decision | Options | Recommendation |
-|---|---|---|---|
-| **DB1** | Room and floor shapes | (a) Rectangles (4 numeric columns) · (b) Polygons as a JSONB array of points, validated by the service · (c) PostGIS geometry | **(a)** for MVP; move to (b) only if real floor plans need L-shaped rooms |
-| **DB2** | Separate migration and runtime DB roles | (a) Two roles (`nexus_owner`, `nexus_app`) · (b) One role for both | **(a)** if the hosting plan allows multiple users; otherwise (b) for MVP with a planned switch |
-| **DB3** | Elevator outage history | (a) Flag only, no history · (b) Record outages in `obstacles` with a `kind` column | **(a)** — PRD has no requirement for outage reasons or history |
-| **DB4** | Backup level | (a) Provider daily backups + weekly off-platform dump · (b) Add point-in-time recovery (paid tier) · (c) Provider daily backups only | **(a)** for MVP; **(b)** before real users depend on it |
-| **DB5** | Seed building name and whether it loads in production | (a) "NEXUS Demo Block", loaded in production for the demo (ARCHITECTURE AD5) · (b) Different name / not in production | **(a)** |
-| **DB6** | Route history retention | (a) 12 months (PRD A11) · (b) Shorter, e.g. 90 days | **(a)** unless the institution has a stricter policy |
+| # | Decision | Options | Recommendation | Status |
+|---|---|---|---|---|
+| **DB1** | Room and floor shapes | (a) Rectangles (4 numeric columns) · (b) Polygons as a JSONB array of points, validated by the service · (c) PostGIS geometry | **(a)** for MVP; move to (b) only if real floor plans need L-shaped rooms | ✅ **Approved** — (a) Rectangles |
+| **DB2** | Separate migration and runtime DB roles | (a) Two roles (`nexus_owner`, `nexus_app`) · (b) One role for both | **(a)** if the hosting plan allows multiple users; otherwise (b) for MVP with a planned switch | ✅ **Approved** — (a) Two roles if plan allows; else (b) with planned switch |
+| **DB3** | Elevator outage history | (a) Flag only, no history · (b) Record outages in `obstacles` with a `kind` column | **(a)** — PRD has no requirement for outage reasons or history | ✅ **Approved** — (a) Flag only |
+| **DB4** | Backup level | (a) Provider daily backups + weekly off-platform dump · (b) Add point-in-time recovery (paid tier) · (c) Provider daily backups only | **(a)** for MVP; **(b)** before real users depend on it | ✅ **Approved** — (a) Daily backups + weekly off-platform dump |
+| **DB5** | Seed building name and whether it loads in production | (a) "NEXUS Demo Block", loaded in production for the demo (ARCHITECTURE AD5) · (b) Different name / not in production | **(a)** | ✅ **Approved** — (a) "NEXUS Demo Block", loaded in production |
+| **DB6** | Route history retention | (a) 12 months (PRD A11) · (b) Shorter, e.g. 90 days | **(a)** unless the institution has a stricter policy | ✅ **Approved** — (a) 12 months |
 
 ---
 
@@ -691,5 +691,6 @@ These refine earlier documents; update them when this file is approved.
 
 | Version | Date | Change |
 |---|---|---|
+| — | 2026-11-29 | All decisions in §14 approved by the project owner with the recommended options |
 | 1.0 | 2026-11-29 | Initial data model derived from PRD.md v1.0 and ARCHITECTURE.md v1.0 |
 | 1.1 | 2026-11-29 | Migration immutability now applies once pushed to `main` (single-branch workflow, AGENTS.md §12.2) — pending Person 4 review |

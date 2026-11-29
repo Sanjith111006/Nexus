@@ -1,6 +1,6 @@
 # NEXUS — Architecture (ARCHITECTURE.md)
 
-**Status:** Draft v1.0 — pending approval of items in [§18 Architecture Decisions Requiring Approval](#18-architecture-decisions-requiring-approval)
+**Status:** Draft v1.0 — all items in [§18 Architecture Decisions Requiring Approval](#18-architecture-decisions-requiring-approval) approved by the project owner on 2026-11-29
 **Sources of truth:** `PRD.md` (behaviour, requirement IDs such as `FR-NAV-04`), `DESIGN.md` (appearance and interaction, IDs such as `DD4`)
 **Owner:** Person 2 (Person 3 reviews routing/map sections, Person 4 database sections) — see `AGENTS.md` §15.
 **Audience:** The coding agent and the four-person team. This document says **how** NEXUS is built. If it conflicts with PRD.md on behaviour, PRD.md wins and this document must be updated.
@@ -785,14 +785,14 @@ MVP choices that keep these doors open: the engine is isolated and stateless; al
 
 ### 18.1 New decisions
 
-| # | Decision | Options | Recommendation |
-|---|---|---|---|
-| **AD1** | How the browser reaches the REST API | (a) Through Vercel `/api` rewrites (same-origin cookie) · (b) Directly to the backend domain with CORS and cross-site cookies · (c) Custom domains on the same site (`app.` / `api.`) | **(a)** for MVP — avoids cross-site cookie problems (Safari) with no extra cost; (c) when the team owns a domain |
-| **AD2** | Package structure | (a) Package-by-feature (this document) · (b) Layered as in Blueprint | **(a)** — clearer ownership and fewer cross-module edits |
-| **AD3** | Backend hosting tier | (a) Render paid always-on instance · (b) Free tier (sleeps after inactivity) | **(a)** — free tier breaks live rerouting and fails NFR-PERF-02 after sleep. Confirm budget |
-| **AD4** | Session expiry behaviour | (a) 8 h, re-login, no refresh token · (b) Refresh tokens | **(a)** for MVP |
-| **AD5** | Seed data in production | (a) Enabled for the MVP demo deployment · (b) Production starts empty; admin enters data | **(a)** |
-| **AD6** | When E2E tests run | (a) On every push and PR to `main` · (b) Nightly only | **(a)** — `main` is the only branch, so it must stay green |
+| # | Decision | Options | Recommendation | Status |
+|---|---|---|---|---|
+| **AD1** | How the browser reaches the REST API | (a) Through Vercel `/api` rewrites (same-origin cookie) · (b) Directly to the backend domain with CORS and cross-site cookies · (c) Custom domains on the same site (`app.` / `api.`) | **(a)** for MVP — avoids cross-site cookie problems (Safari) with no extra cost; (c) when the team owns a domain | ✅ **Approved** — (a) Vercel `/api` rewrites |
+| **AD2** | Package structure | (a) Package-by-feature (this document) · (b) Layered as in Blueprint | **(a)** — clearer ownership and fewer cross-module edits | ✅ **Approved** — (a) Package-by-feature |
+| **AD3** | Backend hosting tier | (a) Render paid always-on instance · (b) Free tier (sleeps after inactivity) | **(a)** — free tier breaks live rerouting and fails NFR-PERF-02 after sleep. Confirm budget | ✅ **Approved** — (a) Render paid always-on instance |
+| **AD4** | Session expiry behaviour | (a) 8 h, re-login, no refresh token · (b) Refresh tokens | **(a)** for MVP | ✅ **Approved** — (a) 8 h, no refresh token |
+| **AD5** | Seed data in production | (a) Enabled for the MVP demo deployment · (b) Production starts empty; admin enters data | **(a)** | ✅ **Approved** — (a) Seed enabled for demo |
+| **AD6** | When E2E tests run | (a) On every push and PR to `main` · (b) Nightly only | **(a)** — `main` is the only branch, so it must stay green | ✅ **Approved** — (a) Every push and PR to `main` |
 
 ### 18.2 PRD/DESIGN decisions this document assumes (recommended options)
 
@@ -814,6 +814,7 @@ MVP choices that keep these doors open: the engine is isolated and stateless; al
 
 | Version | Date | Change |
 |---|---|---|
+| — | 2026-11-29 | All decisions in §18.1 approved by the project owner with the recommended options |
 | 1.1 | 2026-11-29 | Added the backend foundation: typed environment configuration, health-only Actuator, RFC 9457 error handling, request correlation, stateless endpoint security, CORS, and local-only OpenAPI documentation. |
 | 1.0 | 2026-11-29 | Initial architecture derived from PRD.md v1.0, DESIGN.md v1.0 and the NEXUS Blueprint |
 | 1.1 | 2026-11-29 | Frontend: Tailwind v4 theme lives in `src/styles/tokens.css`; added `@testing-library/jest-dom` (dev) — pending Person 2 review |

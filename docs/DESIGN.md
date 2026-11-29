@@ -1,6 +1,6 @@
 # NEXUS — Design System & UX Specification (DESIGN.md)
 
-**Status:** Draft v1.0 — pending approval of items in [§14 Design Decisions Requiring Approval](#14-design-decisions-requiring-approval)
+**Status:** Draft v1.0 — all items in [§14 Design Decisions Requiring Approval](#14-design-decisions-requiring-approval) approved by the project owner on 2026-11-29
 **Product source of truth:** `PRD.md` (requirement IDs such as `FR-NAV-04` refer to it)
 **Owner:** Person 1 (Person 3 reviews map, 3D and visualiser sections) — see `AGENTS.md` §15.
 **Scope:** Visual design, interaction and UX rules for every NEXUS screen. Where this document and PRD.md disagree on *behaviour*, PRD.md wins; on *appearance and interaction*, this document wins.
@@ -794,15 +794,15 @@ Wireframe notation: boxes show regions, not exact sizes.
 
 ## 14. Design Decisions Requiring Approval
 
-| # | Decision | Options | Recommendation |
-|---|---|---|---|
-| **DD1** | Light theme | (a) Dark only for MVP, light later · (b) Both in MVP | **(a)** — Blueprint direction is dark; tokens allow adding light later |
-| **DD2** | Typefaces | (a) IBM Plex Sans + Plex Mono · (b) Inter + JetBrains Mono · (c) System fonts | **(a)** — technical, legible, avoids the generic look |
-| **DD3** | Map symbol style | (a) Lucide for UI + ISO 7001-style glyphs for building symbols · (b) Lucide only | **(a)** — people recognise standard public signage symbols |
-| **DD4** | Recalculate when inputs change after a route exists | (a) Mark route out of date; user presses Get route · (b) Auto-recalculate on every change | **(a)** — predictable, avoids flicker and extra requests |
-| **DD5** | Algorithms page graph view | (a) Graph drawn on the real floor plan, per floor · (b) Abstract graph layout (React Flow) across all floors | **(a)** for clarity with real geometry; (b) is easier to build — choose based on Person 3's capacity |
-| **DD6** | Default floor when Navigate opens | (a) Floor of the source (entrance → Ground) · (b) Last viewed floor | **(a)** |
-| **DD7** | Brand mark | (a) Text wordmark only for MVP · (b) Commission a logo | **(a)** |
+| # | Decision | Options | Recommendation | Status |
+|---|---|---|---|---|
+| **DD1** | Light theme | (a) Dark only for MVP, light later · (b) Both in MVP | **(a)** — Blueprint direction is dark; tokens allow adding light later | ✅ **Approved** — (a) Dark only for MVP |
+| **DD2** | Typefaces | (a) IBM Plex Sans + Plex Mono · (b) Inter + JetBrains Mono · (c) System fonts | **(a)** — technical, legible, avoids the generic look | ✅ **Approved** — (a) IBM Plex Sans + Plex Mono |
+| **DD3** | Map symbol style | (a) Lucide for UI + ISO 7001-style glyphs for building symbols · (b) Lucide only | **(a)** — people recognise standard public signage symbols | ✅ **Approved** — (a) Lucide + ISO 7001-style glyphs |
+| **DD4** | Recalculate when inputs change after a route exists | (a) Mark route out of date; user presses Get route · (b) Auto-recalculate on every change | **(a)** — predictable, avoids flicker and extra requests | ✅ **Approved** — (a) Mark route out of date |
+| **DD5** | Algorithms page graph view | (a) Graph drawn on the real floor plan, per floor · (b) Abstract graph layout (React Flow) across all floors | **(a)** for clarity with real geometry; (b) is easier to build — choose based on Person 3's capacity | ✅ **Approved** — (a) Graph on the real floor plan |
+| **DD6** | Default floor when Navigate opens | (a) Floor of the source (entrance → Ground) · (b) Last viewed floor | **(a)** | ✅ **Approved** — (a) Floor of the source |
+| **DD7** | Brand mark | (a) Text wordmark only for MVP · (b) Commission a logo | **(a)** | ✅ **Approved** — (a) Text wordmark only |
 
 ---
 
@@ -810,5 +810,6 @@ Wireframe notation: boxes show regions, not exact sizes.
 
 | Version | Date | Change |
 |---|---|---|
+| — | 2026-11-29 | All decisions in §14 approved by the project owner with the recommended options |
 | 1.0 | 2026-11-29 | Initial design system derived from PRD.md v1.0 and the NEXUS Blueprint |
 | 1.1 | 2026-11-29 | Tokens implemented in `frontend/src/styles/tokens.css` (Tailwind v4 `@theme`). Added `color.scrim` and `size.menu` — pending approval |

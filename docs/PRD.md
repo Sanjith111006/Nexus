@@ -2,7 +2,7 @@
 
 **Product:** NEXUS — Intelligent Indoor Navigation & Path Optimization Platform
 **Tagline:** Navigate Smarter. Move Faster.
-**Document status:** Draft v1.0 — pending owner approval of items in [§14 Decisions Requiring Approval](#14-decisions-requiring-approval)
+**Document status:** Draft v1.0 — all items in [§14 Decisions Requiring Approval](#14-decisions-requiring-approval) approved by the project owner on 2026-11-29
 **Source of truth for:** All implementation work by the coding agent and the four-person team
 **Companion document:** `NEXUS_Complete_Project_Blueprint` (technology stack, folder structure, team division, Git workflow)
 
@@ -889,20 +889,20 @@ The MVP is accepted when **all** of the following are demonstrated on the deploy
 
 Work that depends on a decision MUST NOT start until it is approved. Recommended option is listed first.
 
-| # | Decision | Options | Recommendation | Blocks |
-|---|---|---|---|---|
-| **D1** | Must users log in to navigate? | (a) Navigation public; login only for admin and future personal features · (b) Login required for everything | **(a)** — first-time visitors are the primary persona | §7, all public pages |
-| **D2** | Session mechanism | (a) Stateless signed tokens (e.g. JWT) with expiry · (b) Server-side sessions with cookies | **(a)** — fits separate frontend/backend hosting. Token storage method to be agreed with security in mind | FR-AUTH-05 |
-| **D3** | Single source of truth for blockages | (a) Edge has `blocked` flag; an Obstacle record is created/resolved alongside it as history · (b) No flag; an edge is blocked iff it has an active Obstacle record · (c) Keep both independent (Blueprint as-is) | **(a)** — fast lookups, simple routing, keeps history. (c) risks the two disagreeing | FR-OBS-03, §8.1, API |
-| **D4** | How "Prefer elevator" works | (a) Add a fixed extra cost to stair edges when enabled (keeps all costs ≥ straight-line, A\* stays correct) · (b) Reduce elevator edge cost (risks breaking A\*) · (c) Pick the elevator route only if it is within X% of the shortest | **(a)** with penalty to be tuned (e.g. +15 m per stair edge) | FR-ACC-03 |
-| **D5** | Can registered users report obstacles in MVP? | (a) No — admin only in MVP · (b) Yes, reports go to an admin review queue | **(a)** — keeps MVP small and avoids moderation | FR-OBS-09 |
-| **D6** | Walking speed and floor-change penalty for estimated time | Suggested 1.2 m/s walking; +20 s per elevator transition, +10 s per stair flight | Approve suggested values | FR-NAV-09 |
-| **D7** | Alternative routes in MVP? | (a) Post-MVP · (b) MVP, using a "penalise edges of the first route and recompute" method · (c) MVP with a k-shortest-paths algorithm | **(a)**; if needed for demo, **(b)** | FR-NAV-12 |
-| **D8** | Analytics page in MVP? | (a) Post-MVP, but record route history from day one · (b) Basic page in MVP | **(a)** — Blueprint lists analytics as a goal but not in its MVP list | J7, §6.7 |
-| **D9** | Node ID format | (a) Numeric internal ID + unique human-readable `code` (e.g. `ENTRANCE_01`) used in UI and seed files · (b) Human-readable string as the primary key | **(a)** — Blueprint examples mix `N001` and `ENTRANCE_01`; this resolves it | §8.1, all contracts |
-| **D10** | Sample building source | (a) Fictional building · (b) Team's real campus building (requires permission to publish plans) | **(a)** for MVP; (b) later if permitted | §8.3 |
-| **D11** | Backend host | Render or Railway | Either; pick based on free-tier limits for always-on WebSocket at time of deployment | §9 |
-| **D12** | How the routing graph is loaded | (a) Built from the database per request (simplest; fine at MVP size) · (b) Held in memory and refreshed on every data/blockage change | **(a)** for MVP; move to (b) only if NFR-PERF-01 is not met | FR-ADM-06, NFR-PERF-01 |
+| # | Decision | Options | Recommendation | Blocks | Status |
+|---|---|---|---|---|---|
+| **D1** | Must users log in to navigate? | (a) Navigation public; login only for admin and future personal features · (b) Login required for everything | **(a)** — first-time visitors are the primary persona | §7, all public pages | ✅ **Approved** — (a) Navigation public |
+| **D2** | Session mechanism | (a) Stateless signed tokens (e.g. JWT) with expiry · (b) Server-side sessions with cookies | **(a)** — fits separate frontend/backend hosting. Token storage method to be agreed with security in mind | FR-AUTH-05 | ✅ **Approved** — (a) Stateless signed tokens (JWT in HttpOnly cookie) |
+| **D3** | Single source of truth for blockages | (a) Edge has `blocked` flag; an Obstacle record is created/resolved alongside it as history · (b) No flag; an edge is blocked iff it has an active Obstacle record · (c) Keep both independent (Blueprint as-is) | **(a)** — fast lookups, simple routing, keeps history. (c) risks the two disagreeing | FR-OBS-03, §8.1, API | ✅ **Approved** — (a) Edge `blocked` flag + Obstacle history |
+| **D4** | How "Prefer elevator" works | (a) Add a fixed extra cost to stair edges when enabled (keeps all costs ≥ straight-line, A\* stays correct) · (b) Reduce elevator edge cost (risks breaking A\*) · (c) Pick the elevator route only if it is within X% of the shortest | **(a)** with penalty to be tuned (e.g. +15 m per stair edge) | FR-ACC-03 | ✅ **Approved** — (a) Stair-edge penalty (+15 m, tunable) |
+| **D5** | Can registered users report obstacles in MVP? | (a) No — admin only in MVP · (b) Yes, reports go to an admin review queue | **(a)** — keeps MVP small and avoids moderation | FR-OBS-09 | ✅ **Approved** — (a) Admin only in MVP |
+| **D6** | Walking speed and floor-change penalty for estimated time | Suggested 1.2 m/s walking; +20 s per elevator transition, +10 s per stair flight | Approve suggested values | FR-NAV-09 | ✅ **Approved** — 1.2 m/s; +20 s elevator, +10 s stair flight |
+| **D7** | Alternative routes in MVP? | (a) Post-MVP · (b) MVP, using a "penalise edges of the first route and recompute" method · (c) MVP with a k-shortest-paths algorithm | **(a)**; if needed for demo, **(b)** | FR-NAV-12 | ✅ **Approved** — (a) Post-MVP |
+| **D8** | Analytics page in MVP? | (a) Post-MVP, but record route history from day one · (b) Basic page in MVP | **(a)** — Blueprint lists analytics as a goal but not in its MVP list | J7, §6.7 | ✅ **Approved** — (a) Post-MVP; record route history from day one |
+| **D9** | Node ID format | (a) Numeric internal ID + unique human-readable `code` (e.g. `ENTRANCE_01`) used in UI and seed files · (b) Human-readable string as the primary key | **(a)** — Blueprint examples mix `N001` and `ENTRANCE_01`; this resolves it | §8.1, all contracts | ✅ **Approved** — (a) Numeric ID + unique `code` |
+| **D10** | Sample building source | (a) Fictional building · (b) Team's real campus building (requires permission to publish plans) | **(a)** for MVP; (b) later if permitted | §8.3 | ✅ **Approved** — (a) Fictional building |
+| **D11** | Backend host | Render or Railway | Either; pick based on free-tier limits for always-on WebSocket at time of deployment | §9 | ✅ **Approved** — Render |
+| **D12** | How the routing graph is loaded | (a) Built from the database per request (simplest; fine at MVP size) · (b) Held in memory and refreshed on every data/blockage change | **(a)** for MVP; move to (b) only if NFR-PERF-01 is not met | FR-ADM-06, NFR-PERF-01 | ✅ **Approved** — (a) Built per request |
 
 ---
 
@@ -926,4 +926,5 @@ Work that depends on a decision MUST NOT start until it is approved. Recommended
 
 | Version | Date | Change |
 |---|---|---|
+| — | 2026-11-29 | All decisions in §14 approved by the project owner with the recommended options |
 | 1.0 | 2026-11-29 | Initial PRD derived from NEXUS Complete Project Blueprint |

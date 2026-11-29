@@ -319,17 +319,17 @@ A task is done only when all are true:
 
 ## 15. Team and Ownership
 
-This section is the **single authoritative record** of who owns what. Other documents point here instead of repeating it. Fill in the names once; change ownership only by editing this section in a PR approved by the project owner.
+This section is the **single authoritative record** of who owns what. Other documents point here instead of repeating it. Team members are referred to by role (Person 1–4), not by name; change ownership only by editing this section in a PR approved by the project owner.
 
 ### 15.1 Roster
 
-| Role | Name | Owns (summary) |
-|---|---|---|
-| **Project owner** (approves all [DECISION] items, scope changes, merges to `main`) | _[TO FILL]_ [ASSUMPTION: one of the four people below] | PRD.md, final say on conflicts between owners |
-| **Person 1 — Frontend Developer** | _[TO FILL]_ | Next.js app, pages, shared UI components, API client, real-time client, admin UI, frontend deployment |
-| **Person 2 — Backend Developer** | _[TO FILL]_ | Spring Boot application, auth, services, controllers, closures and rerouting, real-time server, backend deployment |
-| **Person 3 — Mapping & Algorithms Developer** | _[TO FILL]_ | Routing engine (Dijkstra, A\*), 2D map, 3D map, algorithm visualiser components |
-| **Person 4 — Database & API Developer** | _[TO FILL]_ | Schema, migrations, seed data, API contracts and documentation, database operations and backups |
+| Role | Owns (summary) |
+|---|---|
+| **Project owner: Person 3** (approves all [DECISION] items, scope changes, merges to `main`) | PRD.md, final say on conflicts between owners |
+| **Person 1 — Frontend Developer** | Next.js app, pages, shared UI components, API client, real-time client, admin UI, frontend deployment |
+| **Person 2 — Backend Developer** | Spring Boot application, auth, services, controllers, closures and rerouting, real-time server, backend deployment |
+| **Person 3 — Mapping & Algorithms Developer** | Routing engine (Dijkstra, A\*), 2D map, 3D map, algorithm visualiser components |
+| **Person 4 — Database & API Developer** | Schema, migrations, seed data, API contracts and documentation, database operations and backups |
 
 ### 15.2 Module ownership
 
@@ -370,14 +370,14 @@ The owner is responsible for the module's quality and must review every change t
 
 These are the points where one person's work plugs into another's. A contract MUST be agreed in writing (PR to the governing document, approved by both sides) **before** either side builds against it, and any later change needs approval from both sides.
 
-| # | Contract | Provider → Consumer | Defined in | Agree before |
-|---|---|---|---|---|
-| IC1 | Map component inputs and callbacks (`BuildingScene` / `FloorPlanMap` props) | Person 3 → Person 1 | ARCHITECTURE §4.5 | Person 1 builds the Navigate page map area (Roadmap Phase 4) |
-| IC2 | Routing engine interface (`PathfindingAlgorithm`, `Graph`, `RouteResult`, `NavigationPreferences`) | Person 3 → Person 2 | ARCHITECTURE §5.2 | Person 2 builds `NavigationService` (Phase 2/3) |
-| IC3 | Schema ↔ JPA entities and repositories | Person 4 → Person 2 | DATABASE.md | First migration merged (Phase 3) |
-| IC4 | REST contracts (paths, fields, errors) | Person 4 defines, Person 2 implements → Person 1 consumes | API.md, `docs/openapi.json` | Any frontend integration of that endpoint |
-| IC5 | Real-time messages (topics, payloads) | Person 4 defines, Person 2 implements → Person 1 consumes | API.md §7 | Reroute work (Phase 6) |
-| IC6 | Seed building graph (node layout, coordinates, test scenarios) | Person 3 designs, Person 4 implements | DATABASE.md §10.4 | All-pairs tests are written |
+| # | Contract | Provider → Consumer | Defined in | Agree before | Status |
+|---|---|---|---|---|---|
+| IC1 | Map component inputs and callbacks (`BuildingScene` / `FloorPlanMap` props) | Person 3 → Person 1 | ARCHITECTURE §4.5 | Person 1 builds the Navigate page map area (Roadmap Phase 4) | ✅ **Approved** by the project owner, 2026-11-29 (as written in the governing document) |
+| IC2 | Routing engine interface (`PathfindingAlgorithm`, `Graph`, `RouteResult`, `NavigationPreferences`) | Person 3 → Person 2 | ARCHITECTURE §5.2 | Person 2 builds `NavigationService` (Phase 2/3) | ✅ **Approved** by the project owner, 2026-11-29 (as written in the governing document) |
+| IC3 | Schema ↔ JPA entities and repositories | Person 4 → Person 2 | DATABASE.md | First migration merged (Phase 3) | ✅ **Approved** by the project owner, 2026-11-29 (as written in the governing document) |
+| IC4 | REST contracts (paths, fields, errors) | Person 4 defines, Person 2 implements → Person 1 consumes | API.md, `docs/openapi.json` | Any frontend integration of that endpoint | ✅ **Approved** by the project owner, 2026-11-29 (as written in the governing document) |
+| IC5 | Real-time messages (topics, payloads) | Person 4 defines, Person 2 implements → Person 1 consumes | API.md §7 | Reroute work (Phase 6) | ✅ **Approved** by the project owner, 2026-11-29 (as written in the governing document) |
+| IC6 | Seed building graph (node layout, coordinates, test scenarios) | Person 3 designs, Person 4 implements | DATABASE.md §10.4 | All-pairs tests are written | ✅ **Approved** by the project owner, 2026-11-29 (as written in the governing document) |
 
 Rules:
 - The **provider** proposes the contract; the **consumer** approves it.
@@ -390,4 +390,4 @@ Rules:
 2. Work inside the module of the person who gave you the task. If the task needs a change in another owner's module, keep that change minimal, isolate it in its own commit, and state in the PR: "Touches Person N's module: <path> — needs Person N's review."
 3. **Never change an integration contract (§15.4) on your own.** Propose the change in the governing document and stop for approval from both sides.
 4. Request review from the module owner(s) and any "must also review" people listed for the files and documents you changed.
-5. If ownership is unclear or a name is still _[TO FILL]_, ask the project owner which person to treat as the reviewer.
+5. If ownership is unclear, ask the project owner which person to treat as the reviewer.

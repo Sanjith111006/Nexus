@@ -1,6 +1,6 @@
 # NEXUS — API Specification (API.md)
 
-**Status:** Draft v1.0 — pending approval of items in [§15 Decisions Requiring Approval](#15-decisions-requiring-approval)
+**Status:** Draft v1.0 — all items in [§15 Decisions Requiring Approval](#15-decisions-requiring-approval) approved by the project owner on 2026-11-29
 **Sources of truth:** `PRD.md` (behaviour), `ARCHITECTURE.md` (API architecture §8, security §7/§14), `DATABASE.md` (fields, lengths, constraints)
 **Owner:** Person 4 defines and documents; Person 2 implements; Person 1 consumes. Contracts IC4 (REST) and IC5 (real-time) need approval from all three — see `AGENTS.md` §15.
 
@@ -873,14 +873,14 @@ Startup fails with a clear message if a required variable is missing, the JWT se
 
 ## 15. Decisions Requiring Approval
 
-| # | Decision | Options | Recommendation |
-|---|---|---|---|
-| **AP1** | Reject unknown JSON fields | (a) Reject (`400`) · (b) Ignore | **(a)** — frontend and backend deploy together; safer |
-| **AP2** | Client IP for rate limiting | (a) Trusted-hop count from `X-Forwarded-For` · (b) Rate-limit by account/route only, ignore IP | **(a)**, verified against the real Vercel → Render header chain during deployment |
-| **AP3** | Rate-limit values | Values in §9 · stricter · looser | Approve §9 for MVP; revisit after the demo |
-| **AP4** | Search ranking | (a) Code match → prefix → contains → alphabetical · (b) Alphabetical only | **(a)** |
-| **AP5** | Edge delete behaviour for active routes | (a) Reroute like a block · (b) Do nothing | **(a)** |
-| **AP6** | Remove the per-floor and per-building detail endpoints (X1) | (a) Remove · (b) Keep as in Blueprint | **(a)** |
+| # | Decision | Options | Recommendation | Status |
+|---|---|---|---|---|
+| **AP1** | Reject unknown JSON fields | (a) Reject (`400`) · (b) Ignore | **(a)** — frontend and backend deploy together; safer | ✅ **Approved** — (a) Reject (`400`) |
+| **AP2** | Client IP for rate limiting | (a) Trusted-hop count from `X-Forwarded-For` · (b) Rate-limit by account/route only, ignore IP | **(a)**, verified against the real Vercel → Render header chain during deployment | ✅ **Approved** — (a) Trusted-hop count from `X-Forwarded-For` |
+| **AP3** | Rate-limit values | Values in §9 · stricter · looser | Approve §9 for MVP; revisit after the demo | ✅ **Approved** — §9 values for MVP |
+| **AP4** | Search ranking | (a) Code match → prefix → contains → alphabetical · (b) Alphabetical only | **(a)** | ✅ **Approved** — (a) |
+| **AP5** | Edge delete behaviour for active routes | (a) Reroute like a block · (b) Do nothing | **(a)** | ✅ **Approved** — (a) Reroute like a block |
+| **AP6** | Remove the per-floor and per-building detail endpoints (X1) | (a) Remove · (b) Keep as in Blueprint | **(a)** | ✅ **Approved** — (a) Remove |
 
 ---
 
@@ -888,4 +888,5 @@ Startup fails with a clear message if a required variable is missing, the JWT se
 
 | Version | Date | Change |
 |---|---|---|
+| — | 2026-11-29 | All decisions in §15 approved by the project owner with the recommended options |
 | 1.0 | 2026-11-29 | Initial API specification derived from PRD.md, ARCHITECTURE.md and DATABASE.md v1.0 |

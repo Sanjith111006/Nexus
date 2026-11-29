@@ -61,7 +61,7 @@ Frontend work before an endpoint exists uses stubs that follow the agreed contra
 
 | ID | Task | Owner |
 |---|---|---|
-| T0.1 | Fill in names and project owner in AGENTS.md §15.1 | PO |
+| T0.1 | Name the project owner in AGENTS.md §15.1 (done: Person 3; roster uses roles, not names) | PO |
 | T0.2 | Approve or change the **blocking decisions**: PRD D1, D2, D3, D4, D6, D9, D12 · DESIGN DD2, DD5 · ARCHITECTURE AD1, AD2, AD3 · DATABASE DB1, DB2 · API AP1, AP6 | PO |
 | T0.3 | Approve the remaining decisions or explicitly defer them (they don't block Phases 1–5) | PO |
 | T0.4 | Confirm hosting plan supports: always-on backend (AD3), two DB roles (DB2), backups (DB4) | P2, P4 |
@@ -72,7 +72,7 @@ Frontend work before an endpoint exists uses stubs that follow the agreed contra
 - **Prerequisites:** None.
 - **DB/API changes:** None (document updates only).
 - **Tests:** None.
-- **Completion criteria:** Every blocking decision is marked approved in its document; roster filled; IC2/IC3 approved; issues exist.
+- **Completion criteria:** Every blocking decision is marked approved in its document; project owner named; IC2/IC3 approved; issues exist.
 
 ---
 
