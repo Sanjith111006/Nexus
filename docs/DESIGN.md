@@ -81,6 +81,7 @@ Apply in this order when they conflict.
 | `color.success` | `#2DD4A7` | Success, "open", available elevators, destination marker |
 | `color.warning` | `#F5B942` | Warnings, rerouted notice, degraded live connection |
 | `color.danger` | `#FF5263` | Blocked edges, errors, destructive actions |
+| `color.scrim` | `#080D18` at 70% | Backdrop behind dialogs and modal drawers **[added]** |
 
 Values marked **[added]** are not in the Blueprint; they fill gaps the Blueprint palette leaves (hover, borders, muted text, text on accent).
 
@@ -194,6 +195,8 @@ Base size 16 px. Scale ratio ≈ 1.2. Sizes in px; line-height as a multiplier.
 | `space.10` | 40 px |
 | `space.12` | 48 px |
 | `space.16` | 64 px |
+
+Component dimensions used by §5.3 and §6 (top bar 56 px, panels 320/360 px, control heights 32/40/48 px, touch target 44 px, badge sizes, sheet peek 120 px) are defined as named tokens alongside the spacing scale in `frontend/src/styles/tokens.css`. **[added]** `size.menu` = 224 px: minimum width of dropdown menus (account menu).
 
 Rules:
 - Inside components: `space.2`–`space.4`. Between components in a panel: `space.4`–`space.6`. Between page sections: `space.8`–`space.16`.
@@ -808,3 +811,4 @@ Wireframe notation: boxes show regions, not exact sizes.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-29 | Initial design system derived from PRD.md v1.0 and the NEXUS Blueprint |
+| 1.1 | 2026-11-29 | Tokens implemented in `frontend/src/styles/tokens.css` (Tailwind v4 `@theme`). Added `color.scrim` and `size.menu` — pending approval |

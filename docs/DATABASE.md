@@ -548,7 +548,7 @@ Further restrictions for `nexus_app` (MVP):
 
 - Flyway, plain SQL, files in `backend/src/main/resources/db/migration`.
 - Naming: `V{n}__{snake_case_description}.sql` with `n` a sequential integer.
-- One logical change per file. Migrations are **immutable** once merged into `integration`; fixes are new migrations.
+- One logical change per file. Migrations are **immutable** once pushed to `main`; fixes are new migrations.
 - Migrations run on backend startup as `nexus_owner` (ARCHITECTURE §16). Hibernate runs `ddl-auto=validate` only.
 - Every migration MUST be backward-compatible with the previous backend release (**expand → migrate → contract**):
   1. Add new nullable column / new table (expand).
@@ -692,3 +692,4 @@ These refine earlier documents; update them when this file is approved.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-29 | Initial data model derived from PRD.md v1.0 and ARCHITECTURE.md v1.0 |
+| 1.1 | 2026-11-29 | Migration immutability now applies once pushed to `main` (single-branch workflow, AGENTS.md §12.2) — pending Person 4 review |

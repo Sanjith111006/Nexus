@@ -53,7 +53,7 @@ Core rules:
 | Layer | Choice | Why |
 |---|---|---|
 | Frontend framework | **Next.js (App Router) + React + TypeScript** | Agreed in Blueprint; file-based routing matches the page list; first-class Vercel hosting; TypeScript catches contract drift |
-| Styling | **Tailwind CSS** with DESIGN.md tokens defined as the Tailwind theme | Tokens become the only available values, enforcing DESIGN.md "no raw values" |
+| Styling | **Tailwind CSS** (v4) with DESIGN.md tokens defined as the Tailwind theme in `src/styles/tokens.css` (`@theme`; v4 has no `tailwind.config.ts`) | Tokens become the only available values, enforcing DESIGN.md "no raw values" |
 | UI primitives | **shadcn/ui** (copied into the repo, built on Radix) | Accessible combobox, dialog, switch, tabs, toast out of the box (DESIGN §11.4); copied source = no heavy runtime dependency |
 | Icons | **Lucide React** + small set of custom SVG map glyphs | DESIGN DD3 |
 | Motion | **Motion** (Framer Motion successor) | Panel/sheet/toast transitions; respects reduced motion |
@@ -73,7 +73,7 @@ Core rules:
 | Database | **PostgreSQL 16** | Agreed; relational graph data fits tables well |
 | Migrations | **Flyway** | Agreed; versioned, plain SQL |
 | Backend tests | **JUnit 5, Spring Boot Test, Testcontainers (PostgreSQL)** | Tests run against a real Postgres, not an in-memory substitute |
-| Frontend tests | **Vitest + React Testing Library** | Fast unit/component tests |
+| Frontend tests | **Vitest + React Testing Library** (+ `@testing-library/jest-dom` matchers, dev only) | Fast unit/component tests; jest-dom gives readable accessibility assertions (`toBeChecked`, `toHaveAccessibleDescription`) |
 | End-to-end + a11y | **Playwright + @axe-core/playwright** | Covers PRD success criteria SC-5/6/9 and DESIGN §11.6 |
 | CI | **GitHub Actions** | Same place as the repo |
 | Hosting | **Vercel** (frontend), **Render** (backend, Docker), **managed PostgreSQL** (Render Postgres or Neon) | Blueprint; see PRD D11 / §18 AD3 |
@@ -146,7 +146,7 @@ NEXUS-Indoor-Navigation/
 │   │   └── styles/                 globals.css (token CSS variables only)
 │   ├── tests/                      Vitest unit/component tests
 │   ├── e2e/                        Playwright tests (journeys J1–J6, a11y)
-│   ├── tailwind.config.ts          DESIGN.md tokens — the only colour/spacing/type source
+│   ├── src/styles/tokens.css       DESIGN.md tokens (Tailwind v4 @theme) — the only colour/spacing/type source
 │   ├── next.config.ts              /api rewrite to backend (§6.1)
 │   ├── .env.example
 │   └── package.json
@@ -522,7 +522,7 @@ Changes vs Blueprint:
 
 - Schema is created **only** by Flyway migrations in `backend/src/main/resources/db/migration`.
 - JPA runs with schema validation only (`ddl-auto=validate`): Hibernate never creates or alters tables.
-- Migrations are append-only once merged to `integration`. Fixes are new migrations.
+- Migrations are append-only once pushed to `main`. Fixes are new migrations.
 - Naming: `V{n}__{description}.sql`, one logical change per file.
 
 ### 9.2 Tables (from PRD §8)
@@ -727,14 +727,14 @@ Coverage target: **≥ 90% line coverage for `routing`**, no hard target elsewhe
 
 - CI starts the backend, exports OpenAPI, regenerates frontend types; any diff in `docs/openapi.json` or `lib/api/generated` fails the build until committed. This is how backend and frontend stay in sync (PRD NFR-MNT-02).
 
-### 15.3 CI pipeline (`ci.yml`, on every PR to `integration` and `main`)
+### 15.3 CI pipeline (`ci.yml`, on every push to `main` and every PR into `main`)
 
 1. Backend: build, unit + integration tests (Testcontainers), OpenAPI export.
 2. Frontend: install, type-check, lint, unit tests, contract diff check, production build.
-3. E2E + axe: start Postgres + backend + frontend, run Playwright (required on PRs to `main`; on PRs to `integration` MAY run nightly to save time). [ASSUMPTION]
+3. E2E + axe: start Postgres + backend + frontend, run Playwright on every push and PR to `main`. [ASSUMPTION]
 4. Dependency audit.
 
-Merging requires green CI and one review (Blueprint §16).
+Everyone works on `main` — no feature or `integration` branches (AGENTS.md §12.2). Pull before pushing and keep CI green on `main`.
 
 ---
 
@@ -744,7 +744,7 @@ Merging requires green CI and one review (Blueprint §16).
 
 | Step | How |
 |---|---|
-| Branches | `feature/*` → `integration` → `main` (Blueprint §16) |
+| Branches | Single branch: everyone works on `main`; no feature or `integration` branches (AGENTS.md §12.2) |
 | Frontend | Vercel Git integration: every PR gets a preview; `main` deploys to production |
 | Backend | Render builds the `backend/Dockerfile` (multi-stage: Maven build → slim Java 21 runtime, non-root user) on push to `main`; health check `/actuator/health` |
 | Database migrations | Flyway runs automatically on backend startup; a failed migration stops startup, so the previous version keeps serving |
@@ -792,7 +792,7 @@ MVP choices that keep these doors open: the engine is isolated and stateless; al
 | **AD3** | Backend hosting tier | (a) Render paid always-on instance · (b) Free tier (sleeps after inactivity) | **(a)** — free tier breaks live rerouting and fails NFR-PERF-02 after sleep. Confirm budget |
 | **AD4** | Session expiry behaviour | (a) 8 h, re-login, no refresh token · (b) Refresh tokens | **(a)** for MVP |
 | **AD5** | Seed data in production | (a) Enabled for the MVP demo deployment · (b) Production starts empty; admin enters data | **(a)** |
-| **AD6** | E2E tests on every PR | (a) Required on PRs to `main`, nightly for `integration` · (b) Required on every PR | **(a)** — keeps feedback fast |
+| **AD6** | When E2E tests run | (a) On every push and PR to `main` · (b) Nightly only | **(a)** — `main` is the only branch, so it must stay green |
 
 ### 18.2 PRD/DESIGN decisions this document assumes (recommended options)
 
@@ -815,3 +815,5 @@ MVP choices that keep these doors open: the engine is isolated and stateless; al
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-29 | Initial architecture derived from PRD.md v1.0, DESIGN.md v1.0 and the NEXUS Blueprint |
+| 1.1 | 2026-11-29 | Frontend: Tailwind v4 theme lives in `src/styles/tokens.css`; added `@testing-library/jest-dom` (dev) — pending Person 2 review |
+| 1.2 | 2026-11-29 | Branching: everyone works on `main`; removed `feature/*` and `integration` branches (§9.1, §15.3, §16.1, AD6), matching AGENTS.md §12.2 — pending Person 2 review |
