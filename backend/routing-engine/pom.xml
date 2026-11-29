@@ -15,4 +15,11 @@
     <name>NEXUS Routing Engine</name>
 
     <!-- This module intentionally has no framework dependencies. Person 3 owns its implementation. -->
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 </project>
