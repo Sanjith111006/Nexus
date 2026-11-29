@@ -693,4 +693,4 @@ These refine earlier documents; update them when this file is approved.
 |---|---|---|
 | — | 2026-11-29 | All decisions in §14 approved by the project owner with the recommended options |
 | 1.0 | 2026-11-29 | Initial data model derived from PRD.md v1.0 and ARCHITECTURE.md v1.0 |
-| 1.1 | 2026-11-29 | Migration immutability now applies once pushed to `main` (single-branch workflow, AGENTS.md §12.2) — pending Person 4 review |
+| 1.1 | 2026-11-29 | Migration immutability now applies once pushed to `main` (single-branch workflow, AGENTS.md §12.2) — approved by the project owner (Person 3), 2026-11-29 |

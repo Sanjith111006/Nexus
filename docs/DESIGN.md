@@ -812,4 +812,4 @@ Wireframe notation: boxes show regions, not exact sizes.
 |---|---|---|
 | — | 2026-11-29 | All decisions in §14 approved by the project owner with the recommended options |
 | 1.0 | 2026-11-29 | Initial design system derived from PRD.md v1.0 and the NEXUS Blueprint |
-| 1.1 | 2026-11-29 | Tokens implemented in `frontend/src/styles/tokens.css` (Tailwind v4 `@theme`). Added `color.scrim` and `size.menu` — pending approval |
+| 1.1 | 2026-11-29 | Tokens implemented in `frontend/src/styles/tokens.css` (Tailwind v4 `@theme`). Added `color.scrim` and `size.menu` — approved by the project owner (Person 3), 2026-11-29 |
