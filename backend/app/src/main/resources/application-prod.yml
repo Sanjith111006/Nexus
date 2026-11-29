@@ -8,3 +8,14 @@ nexus:
     cookie-secure: ${NEXUS_COOKIE_SECURE:true}
   api-docs:
     enabled: false
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  structured:
+    format:
+      console: logstash

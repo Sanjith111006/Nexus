@@ -1,0 +1,13 @@
+# Environment files may contain credentials. Keep only committed examples.
+.env*
+!.env.example
+
+# Java and Maven build output
+**/target/
+
+# IDE and operating-system files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

@@ -814,6 +814,7 @@ MVP choices that keep these doors open: the engine is isolated and stateless; al
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 2026-11-29 | Added the backend foundation: typed environment configuration, health-only Actuator, RFC 9457 error handling, request correlation, stateless endpoint security, CORS, and local-only OpenAPI documentation. |
 | 1.0 | 2026-11-29 | Initial architecture derived from PRD.md v1.0, DESIGN.md v1.0 and the NEXUS Blueprint |
 | 1.1 | 2026-11-29 | Frontend: Tailwind v4 theme lives in `src/styles/tokens.css`; added `@testing-library/jest-dom` (dev) — pending Person 2 review |
 | 1.2 | 2026-11-29 | Branching: everyone works on `main`; removed `feature/*` and `integration` branches (§9.1, §15.3, §16.1, AD6), matching AGENTS.md §12.2 — pending Person 2 review |

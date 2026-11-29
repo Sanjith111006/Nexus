@@ -50,4 +50,11 @@ class NexusApplicationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
     }
+
+    @Test
+    void exposesOpenApiDocumentationInTheLocalProfile() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.info.title").value("NEXUS API"));
+    }
 }
