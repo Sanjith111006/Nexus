@@ -1,0 +1,266 @@
+/*
+ * NEXUS design tokens (DESIGN.md §3–§5, §9). The ONLY values components may use.
+ *
+ * Tailwind v4 reads its theme from this `@theme` block (it replaces `tailwind.config.ts`).
+ * Every default namespace is reset first, so a raw Tailwind colour, size, radius or shadow
+ * does not exist as a class (ARCHITECTURE.md §4.6).
+ *
+ * DESIGN.md token → Tailwind class
+ *   color.bg.base|raised|card|hover|selected → bg-surface-base … bg-surface-selected
+ *   color.border.subtle|strong               → border-line-subtle, border-line-strong
+ *   color.text.primary|secondary|muted|onAccent → text-fg-primary … text-fg-on-accent
+ *   color.accent, color.accent.secondary     → *-accent, *-accent-secondary
+ *   color.success|warning|danger             → *-success, *-warning, *-danger
+ *   tinted semantic surface (12 %)           → bg-danger/12 etc.
+ *   map.*                                    → *-map-floor, *-map-room, *-map-wall, …
+ *   type.*                                   → text-display, text-h1 … text-data-sm
+ *                                              (data styles also need `font-mono`)
+ *   space.N                                  → p-N, gap-N, m-N …
+ *   radius.*                                 → rounded-sm|md|lg|full
+ *   elevation 3 / 4                          → shadow-level-3, shadow-level-4
+ *   bp.md|lg|xl                              → md:, lg:, xl:
+ *   motion.*                                 → motion-instant|fast|base|slow
+ */
+
+@theme {
+  --color-*: initial;
+  --spacing-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --breakpoint-*: initial;
+  --font-*: initial;
+  --container-*: initial;
+  --animate-*: initial;
+
+  /* §3.2 Base palette */
+  --color-surface-base: #080d18;
+  --color-surface-raised: #101a2b;
+  --color-surface-card: #142238;
+  --color-surface-hover: #1a2b45;
+  --color-surface-selected: #0b2a40;
+  --color-line-subtle: #1e2e47;
+  --color-line-strong: #2c4163;
+  --color-fg-primary: #f5f8ff;
+  --color-fg-secondary: #9aadc5;
+  --color-fg-muted: #6e819c;
+  --color-fg-on-accent: #04121f;
+  --color-accent: #00c8ff;
+  --color-accent-secondary: #397bff;
+  --color-success: #2dd4a7;
+  --color-warning: #f5b942;
+  --color-danger: #ff5263;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  /* Dialog/sheet backdrop [added — DESIGN.md §5.5, see change log] */
+  --color-scrim: rgb(8 13 24 / 0.7);
+
+  /* §3.4 Map palette */
+  --color-map-floor: #0d1626;
+  --color-map-room: #142238;
+  --color-map-room-hover: #1a2b45;
+  --color-map-wall: #3a5175;
+  --color-map-grid: rgb(255 255 255 / 0.04);
+  --color-map-corridor: #2c4163;
+  --color-map-node: #6e819c;
+
+  /* §4.1 Typefaces — variables are set by next/font in the root layout */
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* §4.2 Type scale */
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.1;
+  --text-display--font-weight: 600;
+  --text-display-mobile: 2rem;
+  --text-display-mobile--line-height: 1.1;
+  --text-display-mobile--font-weight: 600;
+  --text-h1: 1.75rem;
+  --text-h1--line-height: 1.2;
+  --text-h1--font-weight: 600;
+  --text-h1-mobile: 1.5rem;
+  --text-h1-mobile--line-height: 1.2;
+  --text-h1-mobile--font-weight: 600;
+  --text-h2: 1.375rem;
+  --text-h2--line-height: 1.25;
+  --text-h2--font-weight: 600;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.3;
+  --text-h3--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-body--font-weight: 400;
+  --text-body-strong: 1rem;
+  --text-body-strong--line-height: 1.5;
+  --text-body-strong--font-weight: 600;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-small--font-weight: 400;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-caption--font-weight: 500;
+  --text-overline: 0.75rem;
+  --text-overline--line-height: 1.3;
+  --text-overline--font-weight: 600;
+  --text-overline--letter-spacing: 0.08em;
+  --text-data-lg: 1.75rem;
+  --text-data-lg--line-height: 1.1;
+  --text-data-lg--font-weight: 500;
+  --text-data: 1rem;
+  --text-data--line-height: 1.4;
+  --text-data--font-weight: 400;
+  --text-data-sm: 0.8125rem;
+  --text-data-sm--line-height: 1.3;
+  --text-data-sm--font-weight: 400;
+
+  /* §5.1 Spacing (4 px base) */
+  --spacing-0: 0;
+  --spacing-px: 1px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-10: 40px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+
+  /* Component dimensions named in DESIGN.md §5.3, §6 */
+  --spacing-hairline: 2px; /* focus ring, selected underline, progress bar */
+  --spacing-bar: 3px; /* selected instruction bar */
+  --spacing-dot: 6px; /* floor badge route dot */
+  --spacing-icon-sm: 16px;
+  --spacing-icon-md: 20px;
+  --spacing-icon-lg: 24px;
+  --spacing-icon-xl: 32px; /* empty state icon, map spinner */
+  --spacing-badge-sm: 20px;
+  --spacing-badge-md: 28px;
+  --spacing-badge-lg: 36px;
+  --spacing-chip: 24px;
+  --spacing-control-sm: 32px;
+  --spacing-control: 40px;
+  --spacing-control-lg: 48px;
+  --spacing-touch: 44px;
+  --spacing-topbar: 56px;
+  --spacing-panel-md: 320px;
+  --spacing-panel: 360px;
+  --spacing-menu: 224px; /* dropdown menu min width, account name max width [added] */
+  --spacing-sheet-peek: 120px;
+  --spacing-sheet-handle-w: 32px;
+  --spacing-sheet-handle-h: 4px;
+  --spacing-floor-stack: calc(6 * 28px + 5 * 4px + 2 * 4px);
+
+  /* §5.3 Content widths */
+  --container-login: 400px;
+  --container-dialog: 480px;
+  --container-dialog-form: 640px;
+  --container-drawer: 640px;
+  --container-landing: 960px;
+  --container-content: 1200px;
+  --container-prose: 65ch;
+
+  /* §5.4 Shape */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* §5.5 Elevation */
+  --shadow-level-3: 0 8px 24px rgb(0 0 0 / 0.4);
+  --shadow-level-4: 0 16px 48px rgb(0 0 0 / 0.5);
+
+  /* §5.2 Breakpoints (bp.sm = 0, no prefix) */
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1440px;
+
+  /* §9.1 Motion */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --animate-spin: spin 0.8s linear infinite;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes shimmer {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+/* §5.7 Z-order */
+@utility z-map {
+  z-index: 0;
+}
+@utility z-map-labels {
+  z-index: 10;
+}
+@utility z-map-overlay {
+  z-index: 20;
+}
+@utility z-panel {
+  z-index: 30;
+}
+@utility z-sheet {
+  z-index: 40;
+}
+@utility z-popover {
+  z-index: 50;
+}
+@utility z-toast {
+  z-index: 60;
+}
+@utility z-dialog {
+  z-index: 70;
+}
+@utility z-skip-link {
+  z-index: 80;
+}
+
+/* §9.1 Motion tokens */
+@utility motion-instant {
+  transition-duration: 100ms;
+  transition-timing-function: ease-out;
+}
+@utility motion-fast {
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+@utility motion-base {
+  transition-duration: 250ms;
+  transition-timing-function: var(--ease-standard);
+}
+@utility motion-slow {
+  transition-duration: 400ms;
+  transition-timing-function: var(--ease-standard);
+}
+
+/* §5.6 Map overlay surface — the only place glass is allowed */
+@utility surface-map-overlay {
+  background-color: rgb(16 26 43 / 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--color-line-subtle);
+
+  @supports not (backdrop-filter: blur(12px)) {
+    background-color: var(--color-surface-raised);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--color-surface-raised);
+    backdrop-filter: none;
+  }
+}
+
+/* Digits that line up in columns and metrics (§1.2, §4.2 data styles) */
+@utility figures-tabular {
+  font-variant-numeric: tabular-nums;
+}

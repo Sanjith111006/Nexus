@@ -82,7 +82,7 @@ Frontend work before an endpoint exists uses stubs that follow the agreed contra
 
 | ID | Task | Owner |
 |---|---|---|
-| T1.1 | Create repository `NEXUS-Indoor-Navigation` with the ARCHITECTURE §3 top-level folders, `.gitignore` (all `.env*` except examples), `LICENSE`, `README.md` stub, and `docs/` containing the six documents plus this plan. Create `main` and `integration` branches with protection (PR + review + CI required) | P2 |
+| T1.1 | Create repository `NEXUS-Indoor-Navigation` with the ARCHITECTURE §3 top-level folders, `.gitignore` (all `.env*` except examples), `LICENSE`, `README.md` stub, and `docs/` containing the six documents plus this plan. Everyone works on `main` (no feature or `integration` branches, AGENTS.md §12.2); CI runs on every push to `main` | P2 |
 | T1.2 | `infrastructure/docker-compose.yml` with PostgreSQL 16 for local development; README section "Start the database" | P4 |
 | T1.3 | Backend skeleton: Maven project, Java 21, Spring Boot 3.x with approved modules only (ARCHITECTURE §2.1), `NexusApplication`, profiles `local`/`prod`, empty feature packages, `.env.example` | P2 |
 | T1.4 | Backend typed configuration classes for every API.md §12.2 variable with **fail-fast** validation (missing required, JWT secret too short, insecure cookie in `prod`) | P2 |
@@ -95,7 +95,7 @@ Frontend work before an endpoint exists uses stubs that follow the agreed contra
 - **Prerequisites:** Phase 0 decisions AD2 (package layout) and DD2 (fonts are only needed in Phase 9, so not blocking).
 - **DB/API changes:** None yet (database empty).
 - **Tests:** Backend context-loads test; config-validation tests (missing variable fails startup); frontend placeholder unit test so the pipeline runs.
-- **Completion criteria:** Fresh clone → README steps → Postgres, backend (`/actuator/health` = UP) and frontend (blank page) all run locally; CI green on a PR to `integration`; no secrets in the repo.
+- **Completion criteria:** Fresh clone → README steps → Postgres, backend (`/actuator/health` = UP) and frontend (blank page) all run locally; CI green on `main`; no secrets in the repo.
 
 ---
 
@@ -560,6 +560,6 @@ At each checkpoint, update document change logs and close or re-plan any blocked
 
 **T1.1 — Create the repository skeleton.**
 
-Create the `NEXUS-Indoor-Navigation` monorepo with the ARCHITECTURE.md §3 top-level folders (`frontend/`, `backend/`, `database/`, `docs/`, `infrastructure/`, `.github/workflows/`). Add a `.gitignore` that excludes every `.env*` file except `.env.example`, a `LICENSE`, and a `README.md` stub. Put all six project documents and this plan in `docs/`. Set up `main` and `integration` with branch protection (PR, one review, CI required).
+Create the `NEXUS-Indoor-Navigation` monorepo with the ARCHITECTURE.md §3 top-level folders (`frontend/`, `backend/`, `database/`, `docs/`, `infrastructure/`, `.github/workflows/`). Add a `.gitignore` that excludes every `.env*` file except `.env.example`, a `LICENSE`, and a `README.md` stub. Put all six project documents and this plan in `docs/`. Everyone works directly on `main` — no feature or `integration` branches (AGENTS.md §12.2); CI runs on every push to `main`.
 
 Why first: it has no technical prerequisites, it unblocks every other Phase 1 task, and it puts the source-of-truth documents where the coding agent will read them. The project owner should work through Phase 0 (fill the roster in T0.1, approve the blocking decisions in T0.2) **at the same time**, because Phase 3 (schema) and Phase 4 (engine) cannot start until D3, D4, D9, DB1 and DB2 are approved.

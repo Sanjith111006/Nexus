@@ -10,7 +10,7 @@ These rules apply to every change in this repository, by any AI coding agent or 
 2. **Never expose secrets client-side.** Nothing secret may use the `NEXT_PUBLIC_` prefix or be referenced from frontend code.
 3. **Never compute routes in the frontend.** Spring Boot is the only place routes are calculated (PRD FR-NAV-01).
 4. **Never enforce authorization only in the UI.** Every protected operation is checked on the backend.
-5. **Never change the database schema outside a new Flyway migration.** Never edit a migration that has been merged into `integration`.
+5. **Never change the database schema outside a new Flyway migration.** Never edit a migration that has been pushed to `main`.
 6. **Never add an endpoint, table, column, dependency or page that is not in the project documents** without first updating the relevant document in the same PR and flagging it for approval.
 7. **Never make unrelated changes.** No drive-by refactors, reformatting of untouched files, renames or "cleanups" outside the task.
 8. **Never delete or weaken tests to make a build pass.**
@@ -257,8 +257,9 @@ If you cannot run something (e.g. Docker unavailable), say so explicitly in the 
 
 ### 12.2 Branches
 
-- `main` (stable) ← `integration` ← `feature/*` (Blueprint §16). Never commit directly to `main` or `integration`.
-- Branch names: `feature/<area>-<short-description>`, `fix/<short-description>`, `docs/<short-description>`, `chore/<short-description>`.
+- **Everyone works on `main`.** There is a single branch: `main`. This replaces the Blueprint §16 `feature/*` → `integration` → `main` flow.
+- **Never create feature branches** (`feature/*`, `fix/*`, `docs/*`, `chore/*` or any other new branch), and never create an `integration` branch. This applies to every team member and every coding agent.
+- Before starting work, pull the latest `main`; before pushing, pull again and resolve conflicts locally so `main` always builds and its tests pass.
 
 ### 12.3 Commits
 
@@ -266,7 +267,7 @@ If you cannot run something (e.g. Docker unavailable), say so explicitly in the 
 - One logical change per commit; the build passes at each commit where practical.
 - Commit message body explains **why** when it isn't obvious; reference requirement IDs (`Implements FR-OBS-05`).
 - Don't mix formatting-only changes with logic changes.
-- Never rewrite shared history (no force-push to `integration`/`main`).
+- Never rewrite shared history (no force-push to `main`).
 
 ### 12.4 Pull requests
 
