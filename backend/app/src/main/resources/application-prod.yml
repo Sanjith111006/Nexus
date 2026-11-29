@@ -1,0 +1,10 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+nexus:
+  security:
+    cookie-secure: ${NEXUS_COOKIE_SECURE:true}
+  api-docs:
+    enabled: false

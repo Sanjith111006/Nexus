@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: nexus
+
+nexus:
+  database:
+    url: ${NEXUS_DB_URL:}
+    username: ${NEXUS_DB_USERNAME:}
+    password: ${NEXUS_DB_PASSWORD:}
+    migration-username: ${NEXUS_DB_MIGRATION_USERNAME:}
+    migration-password: ${NEXUS_DB_MIGRATION_PASSWORD:}
+  security:
+    jwt-secret: ${NEXUS_JWT_SECRET:}
+    jwt-ttl: ${NEXUS_JWT_TTL:PT8H}
+    allowed-origins: ${NEXUS_ALLOWED_ORIGINS:}
+    trusted-proxy-hops: ${NEXUS_TRUSTED_PROXY_HOPS:0}
+  bootstrap:
+    admin-email: ${NEXUS_ADMIN_EMAIL:}
+    admin-password: ${NEXUS_ADMIN_PASSWORD:}
+    demo-user-email: ${NEXUS_DEMO_USER_EMAIL:}
+    demo-user-password: ${NEXUS_DEMO_USER_PASSWORD:}
+  seed:
+    sample-data: ${NEXUS_SEED_SAMPLE_DATA:false}
+  api-docs:
+    enabled: ${NEXUS_API_DOCS_ENABLED:false}
+  routing:
+    walking-speed-meters-per-second: ${NEXUS_WALKING_SPEED_MPS:1.2}
+    elevator-penalty-seconds: ${NEXUS_ELEVATOR_PENALTY_S:20}
+    stairs-penalty-seconds: ${NEXUS_STAIRS_PENALTY_S:10}
+    prefer-elevator-stair-penalty-meters: ${NEXUS_PREFER_ELEVATOR_STAIR_PENALTY_M:15}
+  active-route-ttl: ${NEXUS_ACTIVE_ROUTE_TTL:PT2H}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
