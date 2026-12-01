@@ -1,0 +1,22 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mock-api",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "/private/tmp/claude-501/-Users-sanjith-Nexus/1c48046b-7e42-45ee-829e-c1e6362ff78a/scratchpad/mock-api/server.mjs"
+      ],
+      "port": 8080
+    },
+    {
+      "name": "frontend-mock",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "NEXUS_API_ORIGIN=http://localhost:8080 npm --prefix frontend run dev -- --port 3000"
+      ],
+      "port": 3000
+    }
+  ]
+}

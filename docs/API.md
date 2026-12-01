@@ -890,3 +890,4 @@ Startup fails with a clear message if a required variable is missing, the JWT se
 |---|---|---|
 | — | 2026-11-29 | All decisions in §15 approved by the project owner with the recommended options |
 | 1.0 | 2026-11-29 | Initial API specification derived from PRD.md, ARCHITECTURE.md and DATABASE.md v1.0 |
+| — | 2026-12-01 | §7 real-time contract (IC5, IMPLEMENTATION_PLAN T16.1) approved by Person 1 (consumer); mirrored in `frontend/src/lib/realtime/types.ts` (T16.9) |

@@ -1,24 +1,21 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Wrench } from "lucide-react";
-import { EmptyState } from "@/components/feedback/EmptyState";
+import { SkeletonList } from "@/components/feedback/Skeleton";
 import { PageShell } from "@/components/layout/PageShell";
 import { AdminGate } from "./AdminGate";
+import { AdminView } from "./AdminView";
 
 export const metadata: Metadata = { title: "Admin" };
 
-/** `/admin` — role-gated shell. Tabs and tables arrive with Phase 15 (T15.1–T15.6). */
+/** `/admin` — building data and closures (PRD §6.6, DESIGN.md §12.6). ADMIN role only. */
 export default function AdminPage() {
   return (
     <PageShell width="content">
       <AdminGate>
-        <div className="flex flex-col gap-8">
-          <h1 className="text-h1-mobile text-fg-primary md:text-h1">Admin</h1>
-          <EmptyState
-            icon={Wrench}
-            title="Admin tools aren't available yet."
-            description="Building, floor, graph and closure management will appear here."
-          />
-        </div>
+        {/* useSearchParams needs a Suspense boundary for static rendering. */}
+        <Suspense fallback={<SkeletonList label="Loading admin" rows={5} />}>
+          <AdminView />
+        </Suspense>
       </AdminGate>
     </PageShell>
   );
