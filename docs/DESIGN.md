@@ -813,3 +813,4 @@ Wireframe notation: boxes show regions, not exact sizes.
 | — | 2026-11-29 | All decisions in §14 approved by the project owner with the recommended options |
 | 1.0 | 2026-11-29 | Initial design system derived from PRD.md v1.0 and the NEXUS Blueprint |
 | 1.1 | 2026-11-29 | Tokens implemented in `frontend/src/styles/tokens.css` (Tailwind v4 `@theme`). Added `color.scrim` and `size.menu` — approved by the project owner (Person 3), 2026-11-29 |
+| 1.2 | 2026-11-30 | §3.4 map tokens `map.room.fill.selected`, `map.route.inactive`, `map.route.explored` and the §9.4–9.6 map animations (`route-draw`, `floor-enter-up/down`, `blocked-pulse`) added to `tokens.css` as specified. Map glyphs (§6.11) are React components in `components/map2d/glyphs.tsx` instead of `public/icons/*.svg` so they inherit token colours — by Person 3; **needs Person 1's review** (tokens.css owner) |

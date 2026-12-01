@@ -27,9 +27,19 @@ describe("AlgorithmResultPanel", () => {
     );
 
     expect(screen.getByRole("region", { name: "A* results" })).toBeInTheDocument();
-    expect(screen.getByText("42 m")).toBeInTheDocument();
+    expect(screen.getByText("Distance").nextElementSibling).toHaveTextContent(/^42\s+m$/);
     expect(screen.getByText("fewer")).toBeInTheDocument();
     expect(screen.getByText("faster")).toBeInTheDocument();
     expect(screen.getByText("Solid path")).toBeInTheDocument();
+  });
+
+  it("explains a missing path but keeps the explored count", () => {
+    render(
+      <AlgorithmResultPanel algorithm="DIJKSTRA" metrics={METRICS} noRouteReason="UNREACHABLE" />,
+    );
+    expect(screen.getByText("No path between these points.")).toBeInTheDocument();
+    expect(screen.getByText("Explored nodes")).toBeInTheDocument();
+    expect(screen.queryByText("Distance")).not.toBeInTheDocument();
+    expect(screen.getByText("Dashed path")).toBeInTheDocument();
   });
 });

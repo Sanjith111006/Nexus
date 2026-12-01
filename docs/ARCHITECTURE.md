@@ -279,6 +279,23 @@ Next.js server features are used only for layout, routing and static rendering. 
 - **2D (`map2d`)**: one SVG per visible floor. Layers in order: grid → floor slab → rooms → edges (admin/algorithms only) → blocked edges → route → nodes/markers → labels. Zoom/pan is an SVG transform. Each location is a focusable element with an accessible name. Label visibility depends on zoom (DESIGN §6.11).
 - **3D (`map3d`)**: floors are extruded slabs at `floor.height × level`; rooms are low boxes; route is a tube/line through node coordinates. Uses the same input data shape as 2D. Falls back to 2D if WebGL is unavailable or rendering throws (PRD NFR-REL-04).
 - Both components receive: building, floors, locations, nodes, edges, statuses, route, selected floor, and callbacks. Their prop contract is the Blueprint §17 `BuildingScene` contract, extended with `nodes`, `edges` and `locations`.
+- **IC1 prop list** (`frontend/src/components/map2d/FloorPlanMap.tsx`, `map3d/BuildingScene.tsx`; data shapes in `lib/map/types.ts` are field-for-field subsets of API.md §6.0, so `/map` and N2/N3 payloads pass in unchanged):
+
+  | Prop | 2D | 3D | Purpose |
+  |---|---|---|---|
+  | `building`, `floors`, `nodes`, `edges`, `locations` | ✅ | ✅ | `/map` payload; edge `blocked`/`blockedReason`/`available` are the statuses |
+  | `selectedFloorId` | ✅ | ✅ | Floor drawn (2D) or focused (3D); the page owns floor switching |
+  | `route` | ✅ | ✅ | N2 route or N3 A\* result (`nodeIds`, `edgeIds`) |
+  | `comparisonRoute`, `previousRoute` | ✅ | — | Dijkstra result (dashed) and the reroute ghost (inactive) |
+  | `focusNodeIds` | ✅ | — | Frame an instruction step instead of the whole route |
+  | `selectedLocationId`, `selectedNodeId`, `selectedEdgeId` | ✅ | location only | Selection highlight (node/edge: Admin preview) |
+  | `layers.graph`, `exploration.visitedNodeIds` | ✅ | — | Admin/Algorithms graph layer and explored-node overlay |
+  | `pulseEdgeIds` | ✅ | — | Blocked badges that pulse once (reroute) |
+  | `pickMode` + `onNodePick` | ✅ | — | Map-pick for From/To |
+  | `onLocationSelect`, `onFloorChange` | ✅ | ✅ | Room chosen; "To 2 ↑" badge (2D) or floor label (3D) activated |
+  | `overlays` | ✅ | — | Page-owned overlays (FloorSelector, 2D/3D toggle) |
+
+  The 3D view is used through `map3d/BuildingScene3D` (lazy import, WebGL check, error boundary) with a `fallback` (the 2D map) and `onFallback(reason)`. Pages decide whether to offer 3D with `lib/map/webgl.ts` `isWebGLAvailable()`, which does not load Three.js. React Three Fiber is used without Drei; orbit controls come from `three/examples`.
 
 ### 4.6 Styling rules
 
@@ -818,4 +835,5 @@ MVP choices that keep these doors open: the engine is isolated and stateless; al
 | 1.1 | 2026-11-29 | Added the backend foundation: typed environment configuration, health-only Actuator, RFC 9457 error handling, request correlation, stateless endpoint security, CORS, and local-only OpenAPI documentation. |
 | 1.0 | 2026-11-29 | Initial architecture derived from PRD.md v1.0, DESIGN.md v1.0 and the NEXUS Blueprint |
 | 1.1 | 2026-11-29 | Frontend: Tailwind v4 theme lives in `src/styles/tokens.css`; added `@testing-library/jest-dom` (dev) — approved by the project owner (Person 3), 2026-11-29 |
+| 1.3 | 2026-11-30 | §4.5: IC1 prop list for `FloorPlanMap` and `BuildingScene` written by Person 3 — **needs Person 1's approval** (IC1 consumer). Installed the approved `three` and `@react-three/fiber` (Drei not needed) |
 | 1.2 | 2026-11-29 | Branching: everyone works on `main`; removed `feature/*` and `integration` branches (§9.1, §15.3, §16.1, AD6), matching AGENTS.md §12.2 — approved by the project owner (Person 3), 2026-11-29 |

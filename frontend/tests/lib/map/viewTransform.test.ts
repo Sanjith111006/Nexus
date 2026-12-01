@@ -1,9 +1,27 @@
-import { boundsForPoints, expandBounds, fitBounds, pan, toSvgTransform, zoomAt } from "@/lib/map/viewTransform";
+import {
+  boundsForPoints,
+  expandBounds,
+  fitBounds,
+  fitBoundsPadded,
+  MAX_PIXELS_PER_METER,
+  MIN_ZOOM,
+  pan,
+  project,
+  toSvgTransform,
+  unproject,
+  zoomAt,
+  zoomBy,
+} from "@/lib/map/viewTransform";
 
 describe("map view transforms", () => {
   it("finds and expands point bounds", () => {
     expect(boundsForPoints([])).toBeNull();
-    expect(boundsForPoints([{ x: 4, y: 8 }, { x: -2, y: 3 }])).toEqual({
+    expect(
+      boundsForPoints([
+        { x: 4, y: 8 },
+        { x: -2, y: 3 },
+      ]),
+    ).toEqual({
       minX: -2,
       minY: 3,
       maxX: 4,
@@ -18,7 +36,10 @@ describe("map view transforms", () => {
   });
 
   it("fits bounds and keeps pointer position stable while zooming", () => {
-    const transform = fitBounds({ minX: 0, minY: 0, maxX: 20, maxY: 10 }, { width: 200, height: 200 });
+    const transform = fitBounds(
+      { minX: 0, minY: 0, maxX: 20, maxY: 10 },
+      { width: 200, height: 200 },
+    );
     expect(transform).toEqual({ scale: 10, translateX: 0, translateY: 50 });
 
     expect(zoomAt(transform, { x: 50, y: 75 }, 20, 10)).toEqual({
@@ -32,5 +53,29 @@ describe("map view transforms", () => {
     const moved = pan({ scale: 2, translateX: 3, translateY: 4 }, { x: -1, y: 5 });
     expect(moved).toEqual({ scale: 2, translateX: 2, translateY: 9 });
     expect(toSvgTransform(moved)).toBe("translate(2 9) scale(2)");
+  });
+});
+
+describe("padded fitting and projection", () => {
+  it("fits inside a padded viewport and caps the zoom-in limit", () => {
+    expect(
+      fitBoundsPadded({ minX: 0, minY: 0, maxX: 10, maxY: 10 }, { width: 120, height: 120 }, 10),
+    ).toEqual({ scale: 10, translateX: 10, translateY: 10 });
+    expect(
+      fitBoundsPadded({ minX: 5, minY: 5, maxX: 5, maxY: 5 }, { width: 200, height: 200 }, 0).scale,
+    ).toBe(MAX_PIXELS_PER_METER);
+  });
+
+  it("projects and unprojects symmetrically", () => {
+    const t = { scale: 4, translateX: 10, translateY: -2 };
+    const screen = project(t, { x: 3, y: 5 });
+    expect(screen).toEqual({ x: 22, y: 18 });
+    expect(unproject(t, screen)).toEqual({ x: 3, y: 5 });
+  });
+
+  it("zooms by a factor and clamps to the zoom-out limit", () => {
+    const t = { scale: 10, translateX: 0, translateY: 0 };
+    expect(zoomBy(t, { x: 0, y: 0 }, 2, 10).scale).toBe(20);
+    expect(zoomBy(t, { x: 0, y: 0 }, 0.1, 10).scale).toBeCloseTo(10 * MIN_ZOOM);
   });
 });

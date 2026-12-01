@@ -63,6 +63,9 @@
   --color-map-grid: rgb(255 255 255 / 0.04);
   --color-map-corridor: #2c4163;
   --color-map-node: #6e819c;
+  --color-map-room-selected: rgb(0 200 255 / 0.16); /* accent at 16% */
+  --color-map-route-inactive: rgb(0 200 255 / 0.35); /* accent at 35% */
+  --color-map-route-explored: rgb(57 123 255 / 0.45); /* accent.secondary at 45% */
 
   /* §4.1 Typefaces — variables are set by next/font in the root layout */
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
@@ -180,6 +183,53 @@
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --animate-spin: spin 0.8s linear infinite;
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  /* §9.4–9.6 Map motion. Route draw-on length is set per route via --route-draw-duration. */
+  --animate-route-draw: route-draw var(--route-draw-duration, 600ms) var(--ease-standard) both;
+  --animate-floor-enter-up: floor-enter-up 400ms var(--ease-standard) both;
+  --animate-floor-enter-down: floor-enter-down 400ms var(--ease-standard) both;
+  --animate-blocked-pulse: blocked-pulse 600ms var(--ease-standard) 1;
+
+  @keyframes route-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes floor-enter-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes floor-enter-down {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes blocked-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.3);
+    }
+  }
 
   @keyframes spin {
     to {
