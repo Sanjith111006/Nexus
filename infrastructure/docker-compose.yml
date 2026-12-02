@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "${NEXUS_DB_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: nexus
+      POSTGRES_USER: nexus_owner
+      POSTGRES_PASSWORD: ${NEXUS_DB_MIGRATION_PASSWORD:?Set NEXUS_DB_MIGRATION_PASSWORD in backend/.env}
+      NEXUS_DB_PASSWORD: ${NEXUS_DB_PASSWORD:?Set NEXUS_DB_PASSWORD in backend/.env}
+    volumes:
+      - nexus-postgres-data:/var/lib/postgresql/data
+      - ./db/init/01-create-runtime-role.sh:/docker-entrypoint-initdb.d/01-create-runtime-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=nexus_owner --dbname=nexus"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  nexus-postgres-data:
