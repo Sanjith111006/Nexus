@@ -1,14 +1,12 @@
-FROM eclipse-temurin:21-jdk-jammy AS build
+FROM maven:3.9.9-eclipse-temurin-21 AS build
 
 WORKDIR /workspace
 
 COPY pom.xml ./
 COPY app/pom.xml app/pom.xml
 COPY routing-engine/pom.xml routing-engine/pom.xml
-RUN mvn --batch-mode --no-transfer-progress dependency:go-offline
-
-COPY app app
-COPY routing-engine routing-engine
+COPY app/src app/src
+COPY routing-engine/src routing-engine/src
 RUN mvn --batch-mode --no-transfer-progress --projects app --also-make package -DskipTests
 
 FROM eclipse-temurin:21-jre-jammy

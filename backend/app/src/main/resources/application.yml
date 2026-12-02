@@ -1,6 +1,42 @@
 spring:
   application:
     name: nexus
+  datasource:
+    url: ${nexus.database.url}
+    username: ${nexus.database.username}
+    password: ${nexus.database.password}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 3000
+  flyway:
+    # DATABASE.md DB2: migrations run as the owner role; falls back to the runtime role.
+    user: ${NEXUS_DB_MIGRATION_USERNAME:${nexus.database.username}}
+    password: ${NEXUS_DB_MIGRATION_PASSWORD:${nexus.database.password}}
+    schemas: nexus
+    default-schema: nexus
+    locations: classpath:db/migration
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: nexus
+        jdbc:
+          time_zone: UTC
+      jakarta:
+        persistence:
+          query:
+            timeout: 5000
+  jdbc:
+    template:
+      query-timeout: 5s
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      fail-on-null-for-primitives: true
+    mapper:
+      allow-coercion-of-scalars: false
 
 nexus:
   database:
