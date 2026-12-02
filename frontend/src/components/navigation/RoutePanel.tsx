@@ -24,7 +24,16 @@ export const ROUTE_MESSAGES = {
   invalidRequest:
     "These places can't be used for a route. Choose a different start or destination.",
   outOfDate: "Inputs changed — Get route to update.",
+  reroutedBlocked: "Your route is now blocked and no alternative is available.",
+  recalculationFailed:
+    "Your route may be blocked, and we couldn't update it. Get route to try again.",
+  livePaused: "Live updates paused — reconnecting… Your route may be out of date.",
 } as const;
+
+/** "Route updated — Corridor C is closed." (PRD §10.3). */
+export function reroutedMessage(causeLabel: string | null): string {
+  return `Route updated — ${causeLabel ?? "a corridor on your route"} is closed.`;
+}
 
 interface RoutePanelProps {
   readonly state: RouteState;
@@ -37,6 +46,8 @@ interface RoutePanelProps {
   readonly onSelectStep: (index: number) => void;
   readonly onShowWithStairs: () => void;
   readonly onRetry: () => void;
+  /** The real-time link is down while a route is shown (DESIGN.md §8.1). */
+  readonly livePaused?: boolean;
 }
 
 function errorMessage(error: ApiError): string {
@@ -64,6 +75,10 @@ function FoundRoute({
   readonly muted: boolean;
 }) {
   const relaxed = props.state.status !== "idle" && props.state.meta.relaxed === true;
+  const rerouted =
+    props.state.status === "success" && props.state.liveUpdate?.kind === "REROUTED"
+      ? props.state.liveUpdate
+      : null;
   return (
     <div className="flex flex-col gap-4">
       <RouteSummary
@@ -72,7 +87,13 @@ function FoundRoute({
         algorithmLabel={props.algorithmLabel}
         muted={muted}
         notice={
-          relaxed ? (
+          rerouted ? (
+            <Banner tone="warning" live="status">
+              {reroutedMessage(rerouted.causeLabel)}
+            </Banner>
+          ) : props.livePaused ? (
+            <Banner tone="warning">{ROUTE_MESSAGES.livePaused}</Banner>
+          ) : relaxed ? (
             <Banner tone="warning">{ROUTE_MESSAGES.usesStairs}</Banner>
           ) : props.outOfDate ? (
             <Banner tone="info">{ROUTE_MESSAGES.outOfDate}</Banner>
@@ -139,6 +160,32 @@ export function RoutePanel(props: RoutePanelProps) {
 
     case "success": {
       const { response } = state;
+      if (state.liveUpdate?.kind === "NO_ROUTE") {
+        // DESIGN.md §8.3 "Rerouted to no route": danger banner, old route kept inactive.
+        return (
+          <div className="flex flex-col gap-4">
+            <Banner
+              tone="danger"
+              live="alert"
+              action={
+                <Button size="sm" variant="secondary" onClick={onRetry}>
+                  Get route
+                </Button>
+              }
+            >
+              <p>
+                {state.liveUpdate.reason === "RECALCULATION_FAILED"
+                  ? ROUTE_MESSAGES.recalculationFailed
+                  : ROUTE_MESSAGES.reroutedBlocked}
+              </p>
+              {state.liveUpdate.causeLabel ? (
+                <p className="mt-1">Closed: {state.liveUpdate.causeLabel}.</p>
+              ) : null}
+            </Banner>
+            <FoundRoute route={state.liveUpdate.previous} props={props} muted />
+          </div>
+        );
+      }
       if (response.status === "NO_ROUTE") {
         if (response.reason === "NO_ACCESSIBLE_ROUTE") {
           // Warning, not danger: nothing is broken. The stairs route is only shown on request.

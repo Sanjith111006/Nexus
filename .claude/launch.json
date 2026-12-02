@@ -17,6 +17,15 @@
         "NEXUS_API_ORIGIN=http://localhost:8080 npm --prefix frontend run dev -- --port 3000"
       ],
       "port": 3000
+    },
+    {
+      "name": "frontend-real",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "NEXUS_API_ORIGIN=http://localhost:8080 NEXT_PUBLIC_WS_URL=ws://localhost:8080/ws npm --prefix frontend run dev -- --port 3000"
+      ],
+      "port": 3000
     }
   ]
 }

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
+import { LiveIndicator } from "@/components/feedback/LiveIndicator";
 import { Skeleton } from "@/components/feedback/Skeleton";
 import { useCurrentUser } from "@/lib/auth/CurrentUserContext";
 import { LOGIN_PATH, loginHref } from "@/lib/auth/nextPath";
@@ -78,6 +79,7 @@ export function TopBar() {
           {renderLinks("bar")}
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <LiveIndicator />
           {account}
           <IconButton
             className="md:hidden"

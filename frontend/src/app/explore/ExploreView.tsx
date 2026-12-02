@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import type { SheetSnap } from "@/components/ui/Sheet";
 import { useActiveBuilding } from "@/hooks/useActiveBuilding";
-import { useBuildingMap } from "@/hooks/useBuildingMap";
+import { useLiveBuildingMap } from "@/hooks/useLiveBuildingMap";
 import { MEDIA, useMediaQuery } from "@/hooks/useMediaQuery";
 import type { BuildingMap, Floor, Location, LocationType } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
@@ -87,7 +87,7 @@ function useExploreParams() {
 export function ExploreView() {
   const { params, update } = useExploreParams();
   const active = useActiveBuilding(params.buildingId);
-  const map = useBuildingMap(active.buildingId);
+  const map = useLiveBuildingMap(active.buildingId);
 
   if (active.noBuildings) {
     return (
