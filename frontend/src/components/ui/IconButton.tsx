@@ -18,6 +18,8 @@ const iconButtonVariants = cva(
           "border-transparent text-fg-secondary enabled:hover:bg-surface-hover enabled:hover:text-fg-primary",
         secondary:
           "border-line-strong bg-surface-card text-fg-primary enabled:hover:bg-surface-hover",
+        /** Delete/Block triggers in tables (DESIGN.md §6.1 "Danger ghost"). */
+        dangerGhost: "border-transparent text-danger enabled:hover:bg-danger/12",
       },
       size: { sm: "size-control-sm", md: "size-control", lg: "size-control-lg" },
     },
@@ -32,7 +34,7 @@ export interface IconButtonProps extends Omit<
   /** Accessible name, also shown as the tooltip (DESIGN.md §6.1 Icon). */
   readonly label: string;
   readonly icon: ReactNode;
-  readonly variant?: "ghost" | "secondary";
+  readonly variant?: "ghost" | "secondary" | "dangerGhost";
   readonly size?: "sm" | "md" | "lg";
   /** Hide the tooltip, e.g. when the label is already visible next to the button. */
   readonly hideTooltip?: boolean;

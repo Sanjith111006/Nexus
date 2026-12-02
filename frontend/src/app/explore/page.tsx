@@ -1,20 +1,21 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Map as MapIcon } from "lucide-react";
-import { EmptyState } from "@/components/feedback/EmptyState";
-import { PageShell } from "@/components/layout/PageShell";
+import { MapStage } from "@/components/navigation/MapStage";
+import { ExploreView } from "./ExploreView";
 
 export const metadata: Metadata = { title: "Explore" };
 
-/** `/explore` — placeholder until its phase lands (IMPLEMENTATION_PLAN.md). */
+/** `/explore` — browse floors and places (PRD §6.3). URL parameters are read on the client. */
 export default function ExplorePage() {
   return (
-    <PageShell width="landing">
-      <EmptyState
-        icon={MapIcon}
-        headingLevel={1}
-        title="Exploring floors isn't available yet."
-        description="Floor plans and the list of places will appear here."
-      />
-    </PageShell>
+    <Suspense
+      fallback={
+        <div className="h-[calc(100dvh-var(--spacing-topbar))]">
+          <MapStage status="loading" />
+        </div>
+      }
+    >
+      <ExploreView />
+    </Suspense>
   );
 }

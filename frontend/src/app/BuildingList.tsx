@@ -12,10 +12,7 @@ import { useDeferredLoading } from "@/hooks/useDeferredLoading";
 import { listBuildings } from "@/lib/api/buildings";
 import type { Building } from "@/lib/api/types";
 import { useCurrentUser } from "@/lib/auth/CurrentUserContext";
-
-export function navigateHref(buildingId: number): string {
-  return `/navigate?building=${buildingId}`;
-}
+import { navigateHref } from "@/state/navigateParams";
 
 function SingleBuildingCard({ building }: { readonly building: Building }) {
   return (

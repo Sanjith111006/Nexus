@@ -13,3 +13,4 @@ export {
 } from "./time";
 export { floorBadgeText, floorFullLabel, formatFloorChanges, type FloorLabelSource } from "./floor";
 export { formatRouteAnnouncement, type RouteAnnouncementInput } from "./route";
+export { formatDateTime } from "./dateTime";

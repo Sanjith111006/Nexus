@@ -835,5 +835,5 @@ MVP choices that keep these doors open: the engine is isolated and stateless; al
 | 1.1 | 2026-11-29 | Added the backend foundation: typed environment configuration, health-only Actuator, RFC 9457 error handling, request correlation, stateless endpoint security, CORS, and local-only OpenAPI documentation. |
 | 1.0 | 2026-11-29 | Initial architecture derived from PRD.md v1.0, DESIGN.md v1.0 and the NEXUS Blueprint |
 | 1.1 | 2026-11-29 | Frontend: Tailwind v4 theme lives in `src/styles/tokens.css`; added `@testing-library/jest-dom` (dev) — approved by the project owner (Person 3), 2026-11-29 |
-| 1.3 | 2026-11-30 | §4.5: IC1 prop list for `FloorPlanMap` and `BuildingScene` written by Person 3 — **needs Person 1's approval** (IC1 consumer). Installed the approved `three` and `@react-three/fiber` (Drei not needed) |
+| 1.3 | 2026-11-30 | §4.5: IC1 prop list for `FloorPlanMap` and `BuildingScene` written by Person 3 — ✅ **approved by Person 1** (IC1 consumer), 2026-12-01. Installed the approved `three` and `@react-three/fiber` (Drei not needed) |
 | 1.2 | 2026-11-29 | Branching: everyone works on `main`; removed `feature/*` and `integration` branches (§9.1, §15.3, §16.1, AD6), matching AGENTS.md §12.2 — approved by the project owner (Person 3), 2026-11-29 |

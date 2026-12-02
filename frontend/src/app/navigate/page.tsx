@@ -1,20 +1,24 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Navigation } from "lucide-react";
-import { EmptyState } from "@/components/feedback/EmptyState";
-import { PageShell } from "@/components/layout/PageShell";
+import { MapStage } from "@/components/navigation/MapStage";
+import { NavigateSessionProvider } from "@/state/NavigateSessionContext";
+import { NavigateView } from "./NavigateView";
 
 export const metadata: Metadata = { title: "Navigate" };
 
-/** `/navigate` — placeholder until its phase lands (IMPLEMENTATION_PLAN.md). */
+/** `/navigate` — route planner (PRD §6.2). URL parameters are read on the client. */
 export default function NavigatePage() {
   return (
-    <PageShell width="landing">
-      <EmptyState
-        icon={Navigation}
-        headingLevel={1}
-        title="Route planning isn't available yet."
-        description="Choosing a start and destination will appear here once the navigation service is connected."
-      />
-    </PageShell>
+    <Suspense
+      fallback={
+        <div className="h-[calc(100dvh-var(--spacing-topbar))]">
+          <MapStage status="loading" />
+        </div>
+      }
+    >
+      <NavigateSessionProvider>
+        <NavigateView />
+      </NavigateSessionProvider>
+    </Suspense>
   );
 }
