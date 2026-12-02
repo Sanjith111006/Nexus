@@ -6,37 +6,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.nexus.common.config.RoutingProperties;
+import com.nexus.support.IntegrationTest;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
-@SpringBootTest
-@ActiveProfiles("local")
-@AutoConfigureMockMvc
-class NexusApplicationTest {
+class NexusApplicationTest extends IntegrationTest {
 
-    private final RoutingProperties routingProperties;
-    private final MockMvc mockMvc;
-
-    NexusApplicationTest(@Autowired RoutingProperties routingProperties, @Autowired MockMvc mockMvc) {
-        this.routingProperties = routingProperties;
-        this.mockMvc = mockMvc;
-    }
-
-    @DynamicPropertySource
-    static void nexusProperties(DynamicPropertyRegistry registry) {
-        registry.add("nexus.database.url", () -> "jdbc:postgresql://localhost:5432/nexus");
-        registry.add("nexus.database.username", () -> "nexus_app");
-        registry.add("nexus.database.password", () -> "test-password-123");
-        registry.add("nexus.security.jwt-secret", () -> "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
-        registry.add("nexus.security.allowed-origins", () -> "http://localhost:3000");
-    }
+    @Autowired
+    private RoutingProperties routingProperties;
 
     @Test
     void loadsDefaultRoutingConfiguration() {
@@ -56,5 +34,13 @@ class NexusApplicationTest {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.info.title").value("NEXUS API"));
+    }
+
+    @Test
+    void migrationsAndSeedLoadTheDemoBuilding() {
+        assertThat(jdbcTemplate.queryForObject("select count(*) from nexus.floors where building_id = ?",
+                Integer.class, seedBuildingId())).isEqualTo(3);
+        assertThat(jdbcTemplate.queryForObject("select count(*) from nexus.navigation_nodes where building_id = ?",
+                Integer.class, seedBuildingId())).isBetween(20, 30);
     }
 }

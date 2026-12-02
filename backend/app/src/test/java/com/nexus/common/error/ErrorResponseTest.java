@@ -1,45 +1,23 @@
 package com.nexus.common.error;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.nexus.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("local")
 @Import(ErrorResponseTest.ThrowingController.class)
-class ErrorResponseTest {
+class ErrorResponseTest extends IntegrationTest {
 
     private static final String REQUEST_ID = "d982e0d7-5d3c-48af-b620-0f275776ed32";
-
-    private final MockMvc mockMvc;
-
-    ErrorResponseTest(@Autowired MockMvc mockMvc) {
-        this.mockMvc = mockMvc;
-    }
-
-    @DynamicPropertySource
-    static void nexusProperties(DynamicPropertyRegistry registry) {
-        registry.add("nexus.database.url", () -> "jdbc:postgresql://localhost:5432/nexus");
-        registry.add("nexus.database.username", () -> "nexus_app");
-        registry.add("nexus.database.password", () -> "test-password-123");
-        registry.add("nexus.security.jwt-secret", () -> "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
-        registry.add("nexus.security.allowed-origins", () -> "http://localhost:3000");
-    }
 
     @Test
     void mapsDomainExceptionsToDocumentedProblemDetails() throws Exception {
@@ -50,6 +28,34 @@ class ErrorResponseTest {
                 .andExpect(jsonPath("$.title").value("Not found"))
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"))
                 .andExpect(jsonPath("$.requestId").value(REQUEST_ID));
+    }
+
+    @Test
+    void rejectsStateChangingRequestsWithoutTheCsrfHeader() throws Exception {
+        mockMvc.perform(post("/api/auth/logout"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("CSRF_HEADER_MISSING"));
+    }
+
+    @Test
+    void rejectsUnknownFieldsAsMalformed() throws Exception {
+        mockMvc.perform(write(post("/api/navigation/compare"), "{\"buildingId\":1,\"unexpected\":true}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+    }
+
+    @Test
+    void rejectsBodiesOverSixtyFourKilobytes() throws Exception {
+        String large = "{\"name\":\"" + "x".repeat(70_000) + "\"}";
+        mockMvc.perform(post("/api/auth/register").header("X-Requested-With", "nexus")
+                        .contentType(MediaType.APPLICATION_JSON).content(large))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+    }
+
+    @Test
+    void unknownApiPathIsNotFound() throws Exception {
+        mockMvc.perform(get("/api/buildings/1/unknown")).andExpect(status().isNotFound());
     }
 
     @RestController
