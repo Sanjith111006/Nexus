@@ -33,6 +33,7 @@ import type {
 } from "@/lib/map/types";
 import {
   boundsForPoints,
+  ensureMinimumSpan,
   fitBoundsPadded,
   MAX_PIXELS_PER_METER,
   MIN_ZOOM,
@@ -40,6 +41,7 @@ import {
   unproject,
   zoomAt,
   zoomBy,
+  type Insets,
   type Point,
   type ViewTransform,
   type Viewport,
@@ -98,6 +100,16 @@ export interface FloorPlanMapProps {
   readonly onFloorChange?: (floorId: number) => void;
   /** Page overlays (floor selector, 2D/3D toggle) positioned by the caller. */
   readonly overlays?: ReactNode;
+  /**
+   * Illustration mode (Landing hero): hidden from assistive technology, not focusable, no
+   * controls or gestures, and framed on the whole floor.
+   */
+  readonly decorative?: boolean;
+  /**
+   * Screen pixels on each edge covered by page UI (a drawer over the map, a bottom sheet's
+   * peek). The route is framed in the uncovered part so it is never hidden behind a panel.
+   */
+  readonly fitInsets?: Insets | null;
   readonly className?: string;
 }
 
@@ -105,6 +117,8 @@ export interface FloorPlanMapProps {
 export const FALLBACK_VIEWPORT: Viewport = { width: 640, height: 480 };
 /** `space.12` route framing padding (DESIGN.md §9.3). */
 export const FIT_PADDING_PIXELS = 48;
+/** A framed route segment shows at least this much of the floor around it. */
+export const ROUTE_FIT_MIN_SPAN_METERS = 16;
 export const KEYBOARD_PAN_PIXELS = 48;
 export const ZOOM_STEP = 1.25;
 /** Map-pick snaps to the nearest pickable node within this radius. */
@@ -167,6 +181,8 @@ export function FloorPlanMap({
   onNodePick,
   onFloorChange,
   overlays,
+  decorative = false,
+  fitInsets = null,
   className,
 }: FloorPlanMapProps) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -248,6 +264,9 @@ export function FloorPlanMap({
 
   // Fit target: focused step → route on this floor → whole floor (DESIGN.md §9.3).
   const fitPoints = useMemo<readonly Point[]>(() => {
+    if (decorative) {
+      return [];
+    }
     const focus = (focusNodeIds ?? []).flatMap((nodeId) => {
       const node = nodesById.get(nodeId);
       return node !== undefined && node.floorId === floorId ? [node] : [];
@@ -256,18 +275,37 @@ export function FloorPlanMap({
       return focus;
     }
     return [...routeRuns.flat(), ...comparisonRuns.flat()];
-  }, [focusNodeIds, nodesById, floorId, routeRuns, comparisonRuns]);
+  }, [decorative, focusNodeIds, nodesById, floorId, routeRuns, comparisonRuns]);
   const hasRouteFit = fitPoints.length > 0;
 
   const minScale = floor ? fitBoundsPadded(floorBounds(floor), viewport, 0).scale : 1;
+  const insetTop = fitInsets?.top ?? 0;
+  const insetRight = fitInsets?.right ?? 0;
+  const insetBottom = fitInsets?.bottom ?? 0;
+  const insetLeft = fitInsets?.left ?? 0;
   const fitted = useMemo<ViewTransform>(() => {
     if (!floor) {
       return { scale: 1, translateX: 0, translateY: 0 };
     }
-    const bounds = boundsForPoints(fitPoints) ?? floorBounds(floor);
-    return fitBoundsPadded(bounds, viewport, FIT_PADDING_PIXELS);
-  }, [floor, fitPoints, viewport]);
-  const fitKey = `${floorId}|${fitPoints.map((p) => `${p.x},${p.y}`).join(";")}`;
+    const routeBounds = boundsForPoints(fitPoints);
+    const bounds = routeBounds
+      ? ensureMinimumSpan(routeBounds, ROUTE_FIT_MIN_SPAN_METERS)
+      : floorBounds(floor);
+    return fitBoundsPadded(bounds, viewport, FIT_PADDING_PIXELS, {
+      top: insetTop,
+      right: insetRight,
+      bottom: insetBottom,
+      left: insetLeft,
+    });
+  }, [floor, fitPoints, viewport, insetTop, insetRight, insetBottom, insetLeft]);
+  const fitKey = [
+    floorId,
+    fitPoints.map((p) => `${p.x},${p.y}`).join(";"),
+    insetTop,
+    insetRight,
+    insetBottom,
+    insetLeft,
+  ].join("|");
 
   const [view, setView] = useState<ViewState | null>(null);
   const transform = view !== null && view.key === fitKey ? view.transform : fitted;
@@ -472,32 +510,41 @@ export function FloorPlanMap({
   const canZoomIn = transform.scale < MAX_PIXELS_PER_METER - 1e-6;
   const canZoomOut = transform.scale > minScale * MIN_ZOOM + 1e-6;
 
+  const interaction = decorative
+    ? { "aria-hidden": true }
+    : {
+        role: "region",
+        "aria-label": label,
+        "aria-describedby": hintId,
+        tabIndex: 0,
+        onKeyDown,
+        onPointerDown,
+        onPointerMove,
+        onPointerUp: onPointerEnd,
+        onPointerCancel: onPointerEnd,
+        onClickCapture,
+        onClick: onBackgroundClick,
+      };
+
   return (
     <div
       ref={setContainer}
-      role="region"
-      aria-label={label}
-      aria-describedby={hintId}
-      tabIndex={0}
       data-pick-mode={pickMode || undefined}
+      data-decorative={decorative || undefined}
       className={cn(
         "relative h-full w-full touch-none overflow-hidden rounded-lg border border-line-subtle bg-surface-base select-none",
-        pickMode ? "cursor-crosshair" : "cursor-grab",
+        !decorative && (pickMode ? "cursor-crosshair" : "cursor-grab"),
         className,
       )}
-      onKeyDown={onKeyDown}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerEnd}
-      onPointerCancel={onPointerEnd}
-      onClickCapture={onClickCapture}
-      onClick={onBackgroundClick}
+      {...interaction}
     >
-      <p id={hintId} className="sr-only">
-        {pickMode
-          ? "Choose a room, or click near a corridor point, to set it as your start or destination."
-          : "Use the arrow keys to pan, plus and minus to zoom, and 0 to reset the view."}
-      </p>
+      {decorative ? null : (
+        <p id={hintId} className="sr-only">
+          {pickMode
+            ? "Choose a room, or click near a corridor point, to set it as your start or destination."
+            : "Use the arrow keys to pan, plus and minus to zoom, and 0 to reset the view."}
+        </p>
+      )}
       <svg
         className="absolute inset-0 z-map block size-full"
         width={viewport.width}
@@ -593,27 +640,32 @@ export function FloorPlanMap({
         </g>
       </svg>
 
-      <div
-        data-map-overlay
-        className="absolute right-3 bottom-3 z-map-overlay flex flex-col items-end gap-2"
-      >
-        <div className="surface-map-overlay rounded-md p-1">
-          <Legend
-            showGraphSymbols={
-              Boolean(layers.graph) || exploration !== null || comparisonRoute !== null
-            }
+      {decorative ? null : (
+        <div
+          data-map-overlay
+          data-map-controls
+          className="absolute right-3 bottom-3 z-map-overlay flex flex-col items-end gap-2"
+          // Keep the controls clear of a drawer or sheet covering the map edge.
+          style={{ transform: `translate(${-insetRight}px, ${-insetBottom}px)` }}
+        >
+          <div className="surface-map-overlay rounded-md p-1">
+            <Legend
+              showGraphSymbols={
+                Boolean(layers.graph) || exploration !== null || comparisonRoute !== null
+              }
+            />
+          </div>
+          <MapControls
+            onZoomIn={zoomIn}
+            onZoomOut={zoomOut}
+            onReset={resetView}
+            canZoomIn={canZoomIn}
+            canZoomOut={canZoomOut}
+            resetLabel={hasRouteFit ? "Reset to route" : "Reset view"}
           />
         </div>
-        <MapControls
-          onZoomIn={zoomIn}
-          onZoomOut={zoomOut}
-          onReset={resetView}
-          canZoomIn={canZoomIn}
-          canZoomOut={canZoomOut}
-          resetLabel={hasRouteFit ? "Reset to route" : "Reset view"}
-        />
-      </div>
-      {overlays ? (
+      )}
+      {overlays && !decorative ? (
         <div
           data-map-overlay
           className="pointer-events-none absolute inset-0 z-map-overlay [&>*]:pointer-events-auto"

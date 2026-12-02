@@ -124,9 +124,8 @@ class SeedBuildingAllPairsTest {
             if (d.status() == RouteStatus.FOUND) {
                 assertEquals(effectiveCost(graph, d, preferences), effectiveCost(graph, a, preferences), TOLERANCE,
                         context);
-                if (!preferences.preferElevator()) {
-                    assertEquals(d.totalDistanceMeters(), a.totalDistanceMeters(), TOLERANCE, context);
-                }
+                // SC-2 asks for identical distances, including when the stair penalty is applied.
+                assertEquals(d.totalDistanceMeters(), a.totalDistanceMeters(), TOLERANCE, context);
                 assertValidPath(graph, d, pair[0], pair[1], preferences, context);
                 assertValidPath(graph, a, pair[0], pair[1], preferences, context);
                 double admissible = heuristic.estimate(graph.node(pair[0]), graph.node(pair[1]));

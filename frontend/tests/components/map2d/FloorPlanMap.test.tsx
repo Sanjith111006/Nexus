@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, vi } from "vitest";
 import { FloorPlanMap, type FloorPlanMapProps } from "@/components/map2d/FloorPlanMap";
@@ -22,6 +22,11 @@ function renderMap(overrides: Partial<FloorPlanMapProps> = {}) {
     ...result,
     rerenderMap: (next: Partial<FloorPlanMapProps>) => result.rerender(ui({ ...props, ...next })),
   };
+}
+
+function cleanupAndRender(overrides: Partial<FloorPlanMapProps>) {
+  cleanup();
+  return renderMap(overrides);
 }
 
 function mapRegion() {
@@ -257,5 +262,46 @@ describe("FloorPlanMap", () => {
     await user.click(screen.getByRole("button", { name: "Map legend" }));
     expect(await screen.findByText("Blocked corridor")).toBeInTheDocument();
     expect(screen.getByText("Reset view", { selector: "dd" })).toBeInTheDocument();
+  });
+
+  it("renders a decorative illustration with no controls, focus stops or accessible content", () => {
+    const { container } = renderMap({
+      decorative: true,
+      route: ROUTE,
+      onFloorChange: () => undefined,
+    });
+    const root = container.firstElementChild;
+    expect(root).toHaveAttribute("aria-hidden", "true");
+    expect(root).not.toHaveAttribute("tabindex");
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Zoom in" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Map legend" })).not.toBeInTheDocument();
+    // The route is still drawn, but the view frames the whole floor rather than the route.
+    expect(document.querySelector("[data-appearance='primary']")).toBeInTheDocument();
+    const slab = document.querySelector("[data-layer='floor-slab']");
+    expect(Number(slab?.getAttribute("width"))).toBeCloseTo(40 * 13.6);
+  });
+
+  it("frames the route in the area left uncovered by a drawer and moves the controls clear", () => {
+    renderMap({ route: ROUTE });
+    const routeX = () =>
+      document
+        .querySelector("[data-appearance='primary'] [data-route-core]")
+        ?.getAttribute("points")
+        ?.split(" ")
+        .map((point) => Number(point.split(",")[0])) ?? [];
+    expect(Math.max(...routeX())).toBeGreaterThan(640 - 300);
+    cleanupAndRender({ route: ROUTE, fitInsets: { right: 300 } });
+    expect(Math.max(...routeX())).toBeLessThanOrEqual(640 - 300);
+    expect(document.querySelector("[data-map-controls]")).toHaveStyle({
+      transform: "translate(-300px, 0px)",
+    });
+  });
+
+  it("keeps some context around a very short route segment", () => {
+    renderMap({ route: { nodeIds: [101, 102], edgeIds: [501] } });
+    const slab = document.querySelector("[data-layer='floor-slab']");
+    // 8 m segment framed with at least 16 m of floor across 544 px → ≤ 34 px per metre.
+    expect(Number(slab?.getAttribute("width")) / 40).toBeLessThanOrEqual(34 + 1e-6);
   });
 });

@@ -29,6 +29,7 @@ import { useOnRealtimeReconnect, useRealtimeStatus, useRouteUpdates } from "@/ho
 import type { RouteUpdateMessage } from "@/lib/realtime/types";
 import type { AlgorithmId, BuildingMap, Preferences, RouteResponse } from "@/lib/api/types";
 import { formatDistance, formatDuration, formatRouteAnnouncement } from "@/lib/format";
+import { mapInsetsForLayout } from "@/lib/map/layoutInsets";
 import { isWebGLAvailable } from "@/lib/map/webgl";
 import { defaultFloorId, resolveEndpoint, sortedFloors } from "@/state/endpoints";
 import { useNavigateSession } from "@/state/NavigateSessionContext";
@@ -124,6 +125,7 @@ function NavigateWorkspace({ mapData, mapStatus, onRetryMap }: WorkspaceProps) {
   const route = useRoute();
   const { showToast } = useToast();
   const isDesktop = useMediaQuery(MEDIA.md);
+  const isWide = useMediaQuery(MEDIA.xl);
   const webglAvailable = useSyncExternalStore(noSubscription, isWebGLAvailable, () => false);
 
   const [pickingRole, setPickingRole] = useState<EndpointRole | null>(null);
@@ -425,6 +427,9 @@ function NavigateWorkspace({ mapData, mapStatus, onRetryMap }: WorkspaceProps) {
     </>
   );
 
+  // Frame the route in the part of the map not covered by the drawer or bottom sheet.
+  const fitInsets = mapInsetsForLayout({ isDesktop, isWide, detailOpen: rightOpen });
+
   let mapElement = null;
   if (mapData && floorId !== null) {
     const mapProps = {
@@ -441,6 +446,7 @@ function NavigateWorkspace({ mapData, mapStatus, onRetryMap }: WorkspaceProps) {
       <FloorPlanMap
         {...mapProps}
         previousRoute={isCalculating ? drawn : (blockedRoute ?? ghostRoute)}
+        fitInsets={fitInsets}
         focusNodeIds={focusNodeIds}
         pulseEdgeIds={pulseEdgeIds}
         pickMode={pickingRole !== null}
@@ -454,6 +460,7 @@ function NavigateWorkspace({ mapData, mapStatus, onRetryMap }: WorkspaceProps) {
         <div className="relative size-full">
           <BuildingScene3D
             {...mapProps}
+            fitInsets={fitInsets}
             className="size-full"
             fallback={flat}
             onFallback={() => {

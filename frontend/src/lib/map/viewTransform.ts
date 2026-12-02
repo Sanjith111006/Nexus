@@ -72,10 +72,18 @@ export function fitBoundsPadded(
   bounds: Bounds,
   viewport: Viewport,
   paddingPixels: number,
+  insets: Insets = NO_INSETS,
 ): ViewTransform {
-  const padding = Math.max(0, Math.min(paddingPixels, viewport.width / 4, viewport.height / 4));
-  const innerWidth = Math.max(MIN_DIMENSION, viewport.width - 2 * padding);
-  const innerHeight = Math.max(MIN_DIMENSION, viewport.height - 2 * padding);
+  // The visible area is the viewport minus edges covered by panels or sheets (never < 1/3).
+  const left = clampInset(insets.left, viewport.width);
+  const right = clampInset(insets.right, viewport.width);
+  const top = clampInset(insets.top, viewport.height);
+  const bottom = clampInset(insets.bottom, viewport.height);
+  const areaWidth = Math.max(MIN_DIMENSION, viewport.width - left - right);
+  const areaHeight = Math.max(MIN_DIMENSION, viewport.height - top - bottom);
+  const padding = Math.max(0, Math.min(paddingPixels, areaWidth / 4, areaHeight / 4));
+  const innerWidth = Math.max(MIN_DIMENSION, areaWidth - 2 * padding);
+  const innerHeight = Math.max(MIN_DIMENSION, areaHeight - 2 * padding);
   const width = Math.max(MIN_DIMENSION, bounds.maxX - bounds.minX);
   const height = Math.max(MIN_DIMENSION, bounds.maxY - bounds.minY);
   const scale = Math.min(MAX_PIXELS_PER_METER, innerWidth / width, innerHeight / height);
@@ -83,8 +91,38 @@ export function fitBoundsPadded(
   const centreY = (bounds.minY + bounds.maxY) / 2;
   return {
     scale,
-    translateX: viewport.width / 2 - centreX * scale,
-    translateY: viewport.height / 2 - centreY * scale,
+    translateX: left + areaWidth / 2 - centreX * scale,
+    translateY: top + areaHeight / 2 - centreY * scale,
+  };
+}
+
+/** Screen pixels covered on each edge of the map by panels, drawers or sheets. */
+export interface Insets {
+  readonly top?: number;
+  readonly right?: number;
+  readonly bottom?: number;
+  readonly left?: number;
+}
+
+export const NO_INSETS: Insets = {};
+const MAX_INSET_FRACTION = 2 / 3;
+
+function clampInset(value: number | undefined, size: number): number {
+  return Math.max(0, Math.min(value ?? 0, size * MAX_INSET_FRACTION));
+}
+
+/**
+ * Grows bounds around their centre to at least `minSpan` metres in each direction, so framing a
+ * short route segment keeps nearby rooms and corridors in view.
+ */
+export function ensureMinimumSpan(bounds: Bounds, minSpan: number): Bounds {
+  const growX = Math.max(0, minSpan - (bounds.maxX - bounds.minX)) / 2;
+  const growY = Math.max(0, minSpan - (bounds.maxY - bounds.minY)) / 2;
+  return {
+    minX: bounds.minX - growX,
+    minY: bounds.minY - growY,
+    maxX: bounds.maxX + growX,
+    maxY: bounds.maxY + growY,
   };
 }
 

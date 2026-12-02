@@ -11,7 +11,16 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from "react";
-import { CurvePath, LineCurve3, MathUtils, Spherical, Vector3 } from "three";
+import {
+  BoxGeometry,
+  CurvePath,
+  EdgesGeometry,
+  LineCurve3,
+  MathUtils,
+  PerspectiveCamera,
+  Spherical,
+  Vector3,
+} from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { FloorBadge } from "@/components/floor/FloorBadge";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -19,6 +28,7 @@ import { cn } from "@/lib/cn";
 import { indexById, midpoint } from "@/lib/map/geometry";
 import {
   cameraForFloor,
+  FLOOR_SLAB_THICKNESS_METERS,
   floorOpacity,
   floorSlabBox,
   isSegmentActive,
@@ -37,6 +47,7 @@ import type {
   MapNode,
   MapRoute,
 } from "@/lib/map/types";
+import type { Insets } from "@/lib/map/viewTransform";
 
 /**
  * IC1 extension for the 3D view (T19.1): the same inputs as `FloorPlanMap`, minus the 2D-only
@@ -54,6 +65,8 @@ export interface BuildingSceneProps {
   readonly selectedLocationId?: number | null;
   readonly onLocationSelect?: (locationId: number) => void;
   readonly onFloorChange?: (floorId: number) => void;
+  /** Canvas edges covered by page UI; the building is framed in the rest (same as 2D). */
+  readonly fitInsets?: Insets | null;
   readonly className?: string;
 }
 
@@ -65,7 +78,12 @@ const PAN_STEP_METERS = 2;
 /** `motion.slow` camera ease, expressed as the fraction of the remaining move per frame. */
 const CAMERA_EASE_PER_FRAME = 0.12;
 const CAMERA_SETTLED_METERS = 0.01;
-const ROUTE_RADIUS_METERS = 0.18;
+const ROUTE_RADIUS_METERS = 0.25;
+const DEFAULT_FOV_DEGREES = 45;
+/** Half a floor badge plus a little margin, so a clamped badge is fully visible. */
+const LABEL_EDGE_PIXELS = 24;
+/** Floor badge (`size.badge.md`) plus a 4 px gap. */
+const LABEL_STACK_PIXELS = 32;
 const MARKER_RADIUS_METERS = 0.45;
 
 interface Palette {
@@ -125,15 +143,19 @@ function CameraRig({
   reducedMotion,
   onControls,
   resetVersion,
+  insetRight,
+  insetBottom,
 }: {
   readonly frame: SceneFrame;
   readonly focusFloor: MapFloor | null;
   readonly reducedMotion: boolean;
+  readonly insetRight: number;
+  readonly insetBottom: number;
   /** Receives the controls for keyboard handling outside the canvas (stable callback). */
   readonly onControls: (controls: OrbitControls | null) => void;
   readonly resetVersion: number;
 }) {
-  const { camera, gl } = useThree();
+  const { camera, gl, size } = useThree();
   const goal = useRef<{ target: Vector3; position: Vector3 } | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
 
@@ -152,10 +174,27 @@ function CameraRig({
     };
   }, [camera, gl, frame.span, reducedMotion, onControls]);
 
+  // Shift the projection centre into the uncovered part of the canvas (a drawer or sheet).
+  const right = Math.min(insetRight, size.width * 0.6);
+  const bottom = Math.min(insetBottom, size.height * 0.6);
   useEffect(() => {
-    const view = cameraForFloor(frame, focusFloor);
+    if (!(camera instanceof PerspectiveCamera)) {
+      return;
+    }
+    if (right > 0 || bottom > 0) {
+      camera.setViewOffset(size.width, size.height, right / 2, bottom / 2, size.width, size.height);
+    } else {
+      camera.clearViewOffset();
+    }
+    camera.updateProjectionMatrix();
+  }, [camera, size.width, size.height, right, bottom]);
+
+  const fovDegrees = camera instanceof PerspectiveCamera ? camera.fov : DEFAULT_FOV_DEGREES;
+  const aspect = (size.width - right) / Math.max(1, size.height - bottom);
+  useEffect(() => {
+    const view = cameraForFloor(frame, focusFloor, { aspect, fovDegrees });
     goal.current = { target: toVector(view.target), position: toVector(view.position) };
-  }, [frame, focusFloor, resetVersion]);
+  }, [frame, focusFloor, resetVersion, aspect, fovDegrees]);
 
   useFrame(() => {
     const controls = controlsRef.current;
@@ -181,21 +220,40 @@ function CameraRig({
 function FloorLabelProjector({
   anchors,
   labels,
+  insetRight,
+  insetBottom,
 }: {
+  /** In ascending floor level order (the `/map` floor order). */
   readonly anchors: ReadonlyMap<number, Vector3>;
   readonly labels: RefObject<Map<number, HTMLElement>>;
+  readonly insetRight: number;
+  readonly insetBottom: number;
 }) {
   const { camera, size } = useThree();
   const scratch = useMemo(() => new Vector3(), []);
   useFrame(() => {
+    let belowY: number | null = null;
     for (const [floorId, anchor] of anchors) {
       const element = labels.current.get(floorId);
       if (!element) {
         continue;
       }
       scratch.copy(anchor).project(camera);
-      const x = ((scratch.x + 1) / 2) * size.width;
-      const y = ((1 - scratch.y) / 2) * size.height;
+      // Keep badges inside the visible part of the canvas even when their corner is not.
+      const x = MathUtils.clamp(
+        ((scratch.x + 1) / 2) * size.width,
+        LABEL_EDGE_PIXELS,
+        Math.max(LABEL_EDGE_PIXELS, size.width - insetRight - LABEL_EDGE_PIXELS),
+      );
+      const projectedY = MathUtils.clamp(
+        ((1 - scratch.y) / 2) * size.height,
+        LABEL_EDGE_PIXELS,
+        Math.max(LABEL_EDGE_PIXELS, size.height - insetBottom - LABEL_EDGE_PIXELS),
+      );
+      // Anchors are in ascending floor order: keep each badge clear above the one below.
+      const y: number =
+        belowY === null ? projectedY : Math.min(projectedY, belowY - LABEL_STACK_PIXELS);
+      belowY = y;
       element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
       element.style.visibility = scratch.z < 1 ? "visible" : "hidden";
     }
@@ -222,6 +280,15 @@ function FloorModel({
 }) {
   const [hovered, setHovered] = useState<number | null>(null);
   const slab = floorSlabBox(frame, floor);
+  // Outline the slab in the wall colour so floors read against the dark background.
+  const { widthMeters, depthMeters } = floor;
+  const outline = useMemo(() => {
+    const box = new BoxGeometry(widthMeters, FLOOR_SLAB_THICKNESS_METERS, depthMeters);
+    const edges = new EdgesGeometry(box);
+    box.dispose();
+    return edges;
+  }, [widthMeters, depthMeters]);
+  useEffect(() => () => outline.dispose(), [outline]);
   const transparent = opacity < 1;
   const interactive = opacity === 1 && onLocationSelect !== undefined;
   return (
@@ -235,6 +302,9 @@ function FloorModel({
           depthWrite={!transparent}
         />
       </mesh>
+      <lineSegments position={[...slab.centre]} geometry={outline}>
+        <lineBasicMaterial color={palette.wall} transparent={transparent} opacity={opacity} />
+      </lineSegments>
       {locations.map((location) => {
         const box = roomBox(frame, floor, location);
         const isSelected = location.id === selectedLocationId;
@@ -354,6 +424,7 @@ export function BuildingScene({
   selectedLocationId = null,
   onLocationSelect,
   onFloorChange,
+  fitInsets = null,
   className,
 }: BuildingSceneProps) {
   const hintId = `${useId().replace(/[^a-zA-Z0-9_-]/g, "")}-hint`;
@@ -475,7 +546,7 @@ export function BuildingScene({
           className="absolute inset-0 z-map"
           camera={{
             position: [...initialCamera.position],
-            fov: 45,
+            fov: DEFAULT_FOV_DEGREES,
             near: 0.1,
             far: frame.span * 10,
           }}
@@ -533,8 +604,15 @@ export function BuildingScene({
             reducedMotion={reducedMotion}
             onControls={onControls}
             resetVersion={resetVersion}
+            insetRight={fitInsets?.right ?? 0}
+            insetBottom={fitInsets?.bottom ?? 0}
           />
-          <FloorLabelProjector anchors={labelAnchors} labels={labelElements} />
+          <FloorLabelProjector
+            anchors={labelAnchors}
+            labels={labelElements}
+            insetRight={fitInsets?.right ?? 0}
+            insetBottom={fitInsets?.bottom ?? 0}
+          />
         </Canvas>
       ) : null}
       <ul className="pointer-events-none absolute inset-0 z-map-labels" aria-label="Floors">

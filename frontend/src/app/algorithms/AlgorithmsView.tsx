@@ -23,6 +23,7 @@ import { useActiveBuilding } from "@/hooks/useActiveBuilding";
 import { useLiveBuildingMap } from "@/hooks/useLiveBuildingMap";
 import { useCompare, type CompareState } from "@/hooks/useCompare";
 import { MEDIA, useMediaQuery } from "@/hooks/useMediaQuery";
+import { mapInsetsForLayout } from "@/lib/map/layoutInsets";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { AlgorithmId, AlgorithmResult, BuildingMap, CompareResponse } from "@/lib/api/types";
 import { defaultFloorId, resolveEndpoint, sortedFloors } from "@/state/endpoints";
@@ -129,6 +130,7 @@ function AlgorithmsWorkspace({ mapData, mapFailed, onRetryMap }: WorkspaceProps)
   const session = useNavigateSession();
   const compare = useCompare();
   const isDesktop = useMediaQuery(MEDIA.md);
+  const isWide = useMediaQuery(MEDIA.xl);
   const reducedMotion = useReducedMotion();
   const [step, setStep] = useState(0);
   const [shown, setShown] = useState<AlgorithmId>("ASTAR");
@@ -348,6 +350,8 @@ function AlgorithmsWorkspace({ mapData, mapFailed, onRetryMap }: WorkspaceProps)
         }
         onFloorChange={(id) => session.update({ floorId: id })}
         overlays={overlays}
+        // Frame the paths in the part of the map not covered by the results drawer or sheet.
+        fitInsets={mapInsetsForLayout({ isDesktop, isWide, detailOpen: resultsOpen })}
         className="size-full"
       />
     ) : null;

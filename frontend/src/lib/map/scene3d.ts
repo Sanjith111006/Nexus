@@ -130,18 +130,45 @@ export function isSegmentActive(segment: RouteSegment3D, focusFloorId: number | 
   return focusFloorId === null || segment.floorIds.includes(focusFloorId);
 }
 
-/** Camera target and distance that frame one floor from a three-quarter view. */
+/** The part of the canvas the camera frames into (after page insets) and its vertical FOV. */
+export interface CameraView {
+  readonly aspect: number;
+  readonly fovDegrees: number;
+}
+
+/** Margin around the building when the camera frames it. */
+const CAMERA_FRAME_MARGIN = 1.08;
+/** Three-quarter view direction (normalised below): from the front-right, above. */
+const VIEW_DIRECTION: Vec3 = [0.6, 0.75, 0.8];
+
+/**
+ * Camera target and position that keep the whole building in view from a three-quarter angle,
+ * aimed at the focused floor. The distance fits the building's bounding sphere into the
+ * narrower of the horizontal and vertical fields of view, so tall or narrow canvases (a drawer
+ * over the map, a phone) still show every floor.
+ */
 export function cameraForFloor(
   frame: SceneFrame,
   floor: MapFloor | null,
+  view: CameraView = { aspect: 1, fovDegrees: 45 },
 ): {
   readonly target: Vec3;
   readonly position: Vec3;
 } {
   const elevation = floor ? floor.elevationMeters : frame.topElevation / 2;
-  const distance = frame.span * 0.9;
+  const height = frame.topElevation + ROOM_HEIGHT_METERS;
+  const radius = Math.hypot(frame.centreX * 2, frame.centreZ * 2, height) / 2;
+  const vertical = (view.fovDegrees * Math.PI) / 180;
+  const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * Math.max(0.1, view.aspect));
+  const distance = (radius / Math.sin(Math.min(vertical, horizontal) / 2)) * CAMERA_FRAME_MARGIN;
+  const length = Math.hypot(...VIEW_DIRECTION);
+  const [dx, dy, dz] = VIEW_DIRECTION.map((component) => (component / length) * distance) as [
+    number,
+    number,
+    number,
+  ];
   return {
     target: [0, elevation, 0],
-    position: [distance * 0.6, elevation + distance * 0.75, distance * 0.8],
+    position: [dx, elevation + dy, dz],
   };
 }

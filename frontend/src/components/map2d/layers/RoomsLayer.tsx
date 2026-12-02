@@ -9,6 +9,15 @@ export const ROOM_CODE_MIN_PIXELS = { width: 28, height: 14 } as const;
 export const ROOM_NAME_MIN_PIXELS = { width: 88, height: 44 } as const;
 const FACILITY_GLYPH_PIXELS = 16;
 const LABEL_LINE_PIXELS = 16;
+/** Approximate advance widths of `type.data.sm` (mono, 13 px) and `type.caption` (12 px). */
+const CODE_CHAR_PIXELS = 7.8;
+const NAME_CHAR_PIXELS = 6.6;
+const LABEL_SIDE_PADDING_PIXELS = 4;
+
+export function labelFits(text: string, isCode: boolean, roomWidthPixels: number): boolean {
+  const width = text.length * (isCode ? CODE_CHAR_PIXELS : NAME_CHAR_PIXELS);
+  return width <= roomWidthPixels - 2 * LABEL_SIDE_PADDING_PIXELS;
+}
 
 export function locationAccessibleName(location: MapLocation): string {
   return location.roomCode ? `${location.name}, ${location.roomCode}` : location.name;
@@ -117,8 +126,10 @@ export function RoomLabelsLayer({
         const code = location.roomCode ?? (showName ? null : location.name);
         const centreX = rect.x + rect.width / 2;
         const centreY = rect.y + rect.height / 2;
+        // A line is drawn only if it fits inside the room, so labels never spill over walls.
         const lines = [code, showName ? location.name : null].filter(
-          (line): line is string => line !== null,
+          (line): line is string =>
+            line !== null && labelFits(line, line === location.roomCode, rect.width),
         );
         const firstLineY =
           centreY -
@@ -144,7 +155,7 @@ export function RoomLabelsLayer({
                     textAnchor="middle"
                     dominantBaseline="middle"
                     className={
-                      index === 0 && location.roomCode
+                      line === location.roomCode
                         ? "fill-fg-primary font-mono text-data-sm"
                         : "fill-fg-secondary text-caption"
                     }

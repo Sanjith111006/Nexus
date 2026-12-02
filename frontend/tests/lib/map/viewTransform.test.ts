@@ -1,5 +1,6 @@
 import {
   boundsForPoints,
+  ensureMinimumSpan,
   expandBounds,
   fitBounds,
   fitBoundsPadded,
@@ -77,5 +78,40 @@ describe("padded fitting and projection", () => {
     const t = { scale: 10, translateX: 0, translateY: 0 };
     expect(zoomBy(t, { x: 0, y: 0 }, 2, 10).scale).toBe(20);
     expect(zoomBy(t, { x: 0, y: 0 }, 0.1, 10).scale).toBeCloseTo(10 * MIN_ZOOM);
+  });
+});
+
+describe("insets and minimum span", () => {
+  it("centres the fit in the area left uncovered by insets", () => {
+    const t = fitBoundsPadded(
+      { minX: 0, minY: 0, maxX: 10, maxY: 10 },
+      { width: 400, height: 100 },
+      0,
+      { right: 200 },
+    );
+    expect(t.scale).toBe(10);
+    // Content centre (5 m) lands at the centre of the left 200 px.
+    expect(5 * t.scale + t.translateX).toBe(100);
+  });
+
+  it("never lets insets cover more than two thirds of the viewport", () => {
+    const t = fitBoundsPadded(
+      { minX: 0, minY: 0, maxX: 10, maxY: 10 },
+      { width: 300, height: 300 },
+      0,
+      { right: 10_000 },
+    );
+    expect(t.scale).toBe(10);
+  });
+
+  it("grows short bounds to a minimum span around their centre", () => {
+    expect(ensureMinimumSpan({ minX: 4, minY: 10, maxX: 6, maxY: 10 }, 16)).toEqual({
+      minX: -3,
+      minY: 2,
+      maxX: 13,
+      maxY: 18,
+    });
+    const wide = { minX: 0, minY: 0, maxX: 40, maxY: 30 };
+    expect(ensureMinimumSpan(wide, 16)).toEqual(wide);
   });
 });

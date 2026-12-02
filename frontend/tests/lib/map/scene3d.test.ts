@@ -60,4 +60,19 @@ describe("3D scene helpers", () => {
     expect(view.target).toEqual([0, 4, 0]);
     expect(view.position[1]).toBeGreaterThan(4);
   });
+
+  it("moves the camera back for narrow canvases so the whole building stays in view", () => {
+    const square = cameraForFloor(frame, null, { aspect: 1, fovDegrees: 45 });
+    const narrow = cameraForFloor(frame, null, { aspect: 0.4, fovDegrees: 45 });
+    const distance = (view: typeof square) =>
+      Math.hypot(
+        view.position[0] - view.target[0],
+        view.position[1] - view.target[1],
+        view.position[2] - view.target[2],
+      );
+    expect(distance(narrow)).toBeGreaterThan(distance(square) * 2);
+    // The building's bounding sphere fits inside the vertical field of view.
+    const radius = Math.hypot(40, 24, 4 + 0.8) / 2;
+    expect(radius / distance(square)).toBeLessThan(Math.sin((22.5 * Math.PI) / 180));
+  });
 });
