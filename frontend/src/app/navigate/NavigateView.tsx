@@ -18,14 +18,16 @@ import { EndpointsBlock, type EndpointRole } from "@/components/navigation/Endpo
 import { stepNodeIds } from "@/components/navigation/InstructionList";
 import { MapStage, MapViewToggle } from "@/components/navigation/MapStage";
 import { PreferenceToggles } from "@/components/navigation/PreferenceToggles";
-import { ROUTE_MESSAGES, RoutePanel } from "@/components/navigation/RoutePanel";
+import { ROUTE_MESSAGES, RoutePanel, reroutedMessage } from "@/components/navigation/RoutePanel";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useActiveBuilding } from "@/hooks/useActiveBuilding";
-import { useBuildingMap } from "@/hooks/useBuildingMap";
+import { useLiveBuildingMap } from "@/hooks/useLiveBuildingMap";
 import { MEDIA, useMediaQuery } from "@/hooks/useMediaQuery";
 import { useRoute } from "@/hooks/useRoute";
-import type { AlgorithmId, BuildingMap, Preferences } from "@/lib/api/types";
+import { useOnRealtimeReconnect, useRealtimeStatus, useRouteUpdates } from "@/hooks/useRealtime";
+import type { RouteUpdateMessage } from "@/lib/realtime/types";
+import type { AlgorithmId, BuildingMap, Preferences, RouteResponse } from "@/lib/api/types";
 import { formatDistance, formatDuration, formatRouteAnnouncement } from "@/lib/format";
 import { isWebGLAvailable } from "@/lib/map/webgl";
 import { defaultFloorId, resolveEndpoint, sortedFloors } from "@/state/endpoints";
@@ -43,6 +45,9 @@ const PICK_PROMPT: Record<EndpointRole, string> = {
 };
 
 const noSubscription = () => () => undefined;
+
+/** DESIGN.md §9.6 step 5: the old route fades out 2 s after a reroute. */
+export const REROUTE_GHOST_MS = 2_000;
 
 /** Stays in sync with the inputs a route was calculated from (DESIGN.md DD4). */
 function routeInputKey(parts: {
@@ -63,7 +68,7 @@ function routeInputKey(parts: {
 export function NavigateView() {
   const session = useNavigateSession();
   const active = useActiveBuilding(session.buildingId);
-  const map = useBuildingMap(active.buildingId);
+  const map = useLiveBuildingMap(active.buildingId);
 
   if (active.noBuildings) {
     return (
@@ -127,6 +132,9 @@ function NavigateWorkspace({ mapData, mapStatus, onRetryMap }: WorkspaceProps) {
   const [mobileCardOpen, setMobileCardOpen] = useState(true);
   const [announcement, setAnnouncement] = useState("");
   const [pulseEdgeIds, setPulseEdgeIds] = useState<readonly number[]>([]);
+  // DESIGN.md §9.6: after a reroute the old route stays as a ghost for 2 s.
+  const [ghostRoute, setGhostRoute] = useState<RouteResponse | null>(null);
+  const liveStatus = useRealtimeStatus();
 
   const floors = useMemo(() => sortedFloors(mapData?.floors ?? []), [mapData]);
   const locations = mapData?.locations ?? [];
@@ -152,6 +160,33 @@ function NavigateWorkspace({ mapData, mapStatus, onRetryMap }: WorkspaceProps) {
     routeState.meta.inputKey !== inputKey;
   const isCalculating = routeState.status === "loading";
   const drawn = route.drawnRoute;
+  const liveUpdate = routeState.status === "success" ? (routeState.liveUpdate ?? null) : null;
+  const blockedRoute = liveUpdate?.kind === "NO_ROUTE" ? liveUpdate.previous : null;
+  // Subscribing keeps the route active on the server (API.md §7.2).
+  const activeRouteId = drawn && routeState.status === "success" ? drawn.routeId : null;
+  const livePaused = drawn !== null && (liveStatus === "reconnecting" || liveStatus === "offline");
+
+  function handleRouteUpdate(message: RouteUpdateMessage) {
+    route.applyLiveUpdate(message);
+    setPulseEdgeIds([message.causeEdgeId]);
+    setRightOpen(true);
+    if (message.type === "REROUTED") {
+      const text = reroutedMessage(message.causeLabel);
+      setAnnouncement(text);
+      showToast({ tone: "warning", message: text });
+      setSelectedStep(null);
+      setGhostRoute(drawn);
+      setTimeout(() => setGhostRoute(null), REROUTE_GHOST_MS);
+    } else {
+      setAnnouncement(ROUTE_MESSAGES.reroutedBlocked);
+    }
+  }
+  useRouteUpdates(activeRouteId, handleRouteUpdate);
+  // ARCHITECTURE.md §4.4: after a reconnect, re-request the route (the server lost it).
+  useOnRealtimeReconnect(() => {
+    if (drawn || blockedRoute) route.retry();
+  });
+
   const canRequest = mapReady && from !== null && to !== null && !isCalculating;
 
   // Esc leaves map-pick mode.
@@ -330,6 +365,7 @@ function NavigateWorkspace({ mapData, mapStatus, onRetryMap }: WorkspaceProps) {
       edges={mapData?.edges ?? []}
       algorithmLabel={algorithmLabel}
       outOfDate={outOfDate}
+      livePaused={livePaused}
       selectedStep={selectedStep}
       onSelectStep={selectStep}
       onShowWithStairs={() => void getRoute(true)}
@@ -404,7 +440,7 @@ function NavigateWorkspace({ mapData, mapStatus, onRetryMap }: WorkspaceProps) {
     const flat = (
       <FloorPlanMap
         {...mapProps}
-        previousRoute={isCalculating ? drawn : null}
+        previousRoute={isCalculating ? drawn : (blockedRoute ?? ghostRoute)}
         focusNodeIds={focusNodeIds}
         pulseEdgeIds={pulseEdgeIds}
         pickMode={pickingRole !== null}

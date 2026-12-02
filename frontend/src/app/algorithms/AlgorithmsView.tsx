@@ -20,7 +20,7 @@ import { PreferenceToggles } from "@/components/navigation/PreferenceToggles";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useActiveBuilding } from "@/hooks/useActiveBuilding";
-import { useBuildingMap } from "@/hooks/useBuildingMap";
+import { useLiveBuildingMap } from "@/hooks/useLiveBuildingMap";
 import { useCompare, type CompareState } from "@/hooks/useCompare";
 import { MEDIA, useMediaQuery } from "@/hooks/useMediaQuery";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -81,7 +81,7 @@ function currentResponse(state: CompareState): CompareResponse | null {
 export function AlgorithmsView() {
   const session = useNavigateSession();
   const active = useActiveBuilding(session.buildingId);
-  const map = useBuildingMap(active.buildingId);
+  const map = useLiveBuildingMap(active.buildingId);
 
   if (active.noBuildings) {
     return (
