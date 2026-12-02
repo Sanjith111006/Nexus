@@ -6,15 +6,15 @@ Monorepo for NEXUS: a Next.js frontend (`frontend/`) and a Spring Boot backend w
 
 Requirements: Java 21, Maven 3.9+, PostgreSQL 16 (Docker is the easiest way to get it).
 
-1. Start PostgreSQL with a `nexus` database. Using Docker:
+1. Copy `backend/.env.example` to `backend/.env` and fill in local values (never commit `.env`). Required: `SPRING_PROFILES_ACTIVE`, `NEXUS_DB_URL`, `NEXUS_DB_USERNAME`, `NEXUS_DB_PASSWORD`, `NEXUS_DB_MIGRATION_PASSWORD`, `NEXUS_JWT_SECRET` (≥ 32 random bytes, base64), `NEXUS_ALLOWED_ORIGINS`, and on first run `NEXUS_ADMIN_EMAIL` / `NEXUS_ADMIN_PASSWORD`. Set `NEXUS_SEED_SAMPLE_DATA=true` to load the "NEXUS Demo Block" building.
+
+2. Start PostgreSQL from the repository root:
 
    ```sh
-   docker run -d --name nexus-db -p 5432:5432 -e POSTGRES_DB=nexus -e POSTGRES_USER=nexus_owner -e POSTGRES_PASSWORD=<local password> postgres:16-alpine
+   docker compose --env-file backend/.env -f infrastructure/docker-compose.yml up -d
    ```
 
-   With a single database user, use it for both the runtime and the migration variables. For the two-role setup (DATABASE.md §8.2), create a `nexus_app` login role before the first start; migrations grant it the runtime privileges.
-
-2. Copy `backend/.env.example` to `backend/.env` and fill in local values (never commit `.env`). Required: `SPRING_PROFILES_ACTIVE`, `NEXUS_DB_URL`, `NEXUS_DB_USERNAME`, `NEXUS_DB_PASSWORD`, `NEXUS_JWT_SECRET` (≥ 32 random bytes, base64), `NEXUS_ALLOWED_ORIGINS`, and on first run `NEXUS_ADMIN_EMAIL` / `NEXUS_ADMIN_PASSWORD`. Set `NEXUS_SEED_SAMPLE_DATA=true` to load the "NEXUS Demo Block" building.
+   This starts PostgreSQL 16 with separate `nexus_owner` (migration) and `nexus_app` (runtime) roles. The first backend start runs Flyway and grants the runtime role its least-privilege access. For a one-user database, set the migration and runtime username/password values to that same account.
 
 3. Export the variables and start the backend:
 
