@@ -17,15 +17,17 @@ import {
   EdgesGeometry,
   LineCurve3,
   MathUtils,
+  type Mesh,
   PerspectiveCamera,
   Spherical,
+  type TubeGeometry,
   Vector3,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { FloorBadge } from "@/components/floor/FloorBadge";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/cn";
-import { indexById, midpoint } from "@/lib/map/geometry";
+import { indexById, midpoint, routeDrawDurationMs } from "@/lib/map/geometry";
 import {
   cameraForFloor,
   FLOOR_SLAB_THICKNESS_METERS,
@@ -34,8 +36,11 @@ import {
   isSegmentActive,
   nodePosition,
   roomBox,
+  revealWindows,
+  routeLength3D,
   routeSegments3D,
   sceneFrame,
+  type RevealWindow,
   type SceneFrame,
   type Vec3,
 } from "@/lib/map/scene3d";
@@ -62,6 +67,10 @@ export interface BuildingSceneProps {
   /** The focused floor; other floors fade to 25 % (DESIGN.md §9.5). */
   readonly selectedFloorId: number;
   readonly route?: MapRoute | null;
+  /** Previous route shown inactive during a reroute (DESIGN.md §9.6), as in 2D. */
+  readonly previousRoute?: MapRoute | null;
+  /** Blocked edges whose marker pulses once (reroute step 2). */
+  readonly pulseEdgeIds?: readonly number[];
   readonly selectedLocationId?: number | null;
   readonly onLocationSelect?: (locationId: number) => void;
   readonly onFloorChange?: (floorId: number) => void;
@@ -79,6 +88,11 @@ const PAN_STEP_METERS = 2;
 const CAMERA_EASE_PER_FRAME = 0.12;
 const CAMERA_SETTLED_METERS = 0.01;
 const ROUTE_RADIUS_METERS = 0.25;
+const TUBE_RADIAL_SEGMENTS = 8;
+const BLOCKED_PULSE_MS = 600;
+/** `map.route.inactive`: accent at 35 %. */
+const INACTIVE_ROUTE_OPACITY = 0.35;
+const BLOCKED_PULSE_SCALE = 1.3;
 const DEFAULT_FOV_DEGREES = 45;
 /** Half a floor badge plus a little margin, so a clamped badge is fully visible. */
 const LABEL_EDGE_PIXELS = 24;
@@ -349,28 +363,73 @@ function Tube({
   colour,
   opacity,
   radius = ROUTE_RADIUS_METERS,
+  reveal = null,
 }: {
   readonly points: readonly Vec3[];
   readonly colour: string;
   readonly opacity: number;
   readonly radius?: number;
+  /** Draw on from the first point to the last within this window (route draw-on). */
+  readonly reveal?: RevealWindow | null;
 }) {
   const curve = useMemo(() => polylineCurve(points), [points]);
   const segments = Math.max(8, (points.length - 1) * 8);
+  const geometry = useRef<TubeGeometry>(null);
+  const startedAt = useRef<number | null>(null);
+  useFrame(({ clock }) => {
+    const tube = geometry.current;
+    if (!tube || reveal === null) {
+      return;
+    }
+    const indexCount = tube.index?.count ?? 0;
+    const now = clock.getElapsedTime() * 1000;
+    startedAt.current ??= now;
+    const elapsed = now - startedAt.current - reveal.delayMs;
+    const progress =
+      reveal.durationMs <= 0
+        ? elapsed >= 0
+          ? 1
+          : 0
+        : MathUtils.clamp(elapsed / reveal.durationMs, 0, 1);
+    // Tube indices run along the path, so a growing draw range extends the line forwards.
+    const radialFaces = TUBE_RADIAL_SEGMENTS * 6;
+    tube.setDrawRange(0, Math.floor((indexCount / radialFaces) * progress) * radialFaces);
+  });
   return (
     <mesh>
-      <tubeGeometry args={[curve, segments, radius, 8, false]} />
+      <tubeGeometry ref={geometry} args={[curve, segments, radius, TUBE_RADIAL_SEGMENTS, false]} />
       <meshBasicMaterial color={colour} transparent={opacity < 1} opacity={opacity} />
     </mesh>
   );
 }
 
-function Marker({ position, colour }: { readonly position: Vec3 | null; readonly colour: string }) {
+function Marker({
+  position,
+  colour,
+  pulse = false,
+}: {
+  readonly position: Vec3 | null;
+  readonly colour: string;
+  /** One 600 ms scale pulse, 1 → 1.3 → 1, when it mounts (DESIGN.md §9.6 step 2). */
+  readonly pulse?: boolean;
+}) {
+  const mesh = useRef<Mesh>(null);
+  const startedAt = useRef<number | null>(null);
+  useFrame(({ clock }) => {
+    const sphere = mesh.current;
+    if (!sphere || !pulse) {
+      return;
+    }
+    const now = clock.getElapsedTime() * 1000;
+    startedAt.current ??= now;
+    const t = Math.min(1, (now - startedAt.current) / BLOCKED_PULSE_MS);
+    sphere.scale.setScalar(1 + (BLOCKED_PULSE_SCALE - 1) * Math.sin(Math.PI * t));
+  });
   if (position === null) {
     return null;
   }
   return (
-    <mesh position={[position[0], position[1] + MARKER_RADIUS_METERS, position[2]]}>
+    <mesh ref={mesh} position={[position[0], position[1] + MARKER_RADIUS_METERS, position[2]]}>
       <sphereGeometry args={[MARKER_RADIUS_METERS, 16, 16]} />
       <meshBasicMaterial color={colour} />
     </mesh>
@@ -421,6 +480,8 @@ export function BuildingScene({
   locations,
   selectedFloorId,
   route = null,
+  previousRoute = null,
+  pulseEdgeIds = [],
   selectedLocationId = null,
   onLocationSelect,
   onFloorChange,
@@ -452,6 +513,18 @@ export function BuildingScene({
     () => (route ? routeSegments3D(frame, route, nodesById, floorsById) : []),
     [frame, route, nodesById, floorsById],
   );
+  const previousSegments = useMemo(
+    () => (previousRoute ? routeSegments3D(frame, previousRoute, nodesById, floorsById) : []),
+    [frame, previousRoute, nodesById, floorsById],
+  );
+  // New routes draw on from source to destination; instantly under reduced motion (§9.2).
+  const reveals = useMemo(
+    () =>
+      reducedMotion ? null : revealWindows(segments, routeDrawDurationMs(routeLength3D(segments))),
+    [segments, reducedMotion],
+  );
+  const routeKey = route ? route.edgeIds.join("-") : "none";
+  const pulseSet = useMemo(() => new Set(pulseEdgeIds), [pulseEdgeIds]);
   const blockedSegments = useMemo(
     () =>
       edges
@@ -570,16 +643,26 @@ export function BuildingScene({
               />
             );
           })}
-          {segments.map((segment, index) => (
+          {previousSegments.map((segment, index) => (
             <Tube
-              key={index}
+              key={`previous-${index}`}
               points={segment.points}
               colour={palette.accent}
-              opacity={isSegmentActive(segment, selectedFloorId) ? 1 : 0.35}
+              opacity={INACTIVE_ROUTE_OPACITY}
+              radius={ROUTE_RADIUS_METERS * 0.8}
+            />
+          ))}
+          {segments.map((segment, index) => (
+            <Tube
+              key={`${routeKey}-${index}`}
+              points={segment.points}
+              colour={palette.accent}
+              opacity={isSegmentActive(segment, selectedFloorId) ? 1 : INACTIVE_ROUTE_OPACITY}
+              reveal={reveals?.[index] ?? null}
             />
           ))}
           {blockedSegments.map(({ edge, points, centre, floorIds }) => {
-            const opacity = floorIds.includes(selectedFloorId) ? 1 : 0.35;
+            const opacity = floorIds.includes(selectedFloorId) ? 1 : INACTIVE_ROUTE_OPACITY;
             return (
               <group key={edge.id}>
                 <Tube
@@ -588,7 +671,12 @@ export function BuildingScene({
                   opacity={opacity}
                   radius={ROUTE_RADIUS_METERS * 0.8}
                 />
-                <Marker position={centre} colour={palette.danger} />
+                <Marker
+                  key={pulseSet.has(edge.id) ? `pulse-${pulseEdgeIds.join("-")}` : "still"}
+                  position={centre}
+                  colour={palette.danger}
+                  pulse={!reducedMotion && pulseSet.has(edge.id)}
+                />
               </group>
             );
           })}

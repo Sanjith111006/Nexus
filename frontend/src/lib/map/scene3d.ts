@@ -172,3 +172,46 @@ export function cameraForFloor(
     position: [dx, elevation + dy, dz],
   };
 }
+
+export interface RevealWindow {
+  readonly delayMs: number;
+  readonly durationMs: number;
+}
+
+function polylineLength3D(points: readonly Vec3[]): number {
+  let length = 0;
+  for (let index = 1; index < points.length; index += 1) {
+    const a = points[index - 1];
+    const b = points[index];
+    if (a && b) {
+      length += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    }
+  }
+  return length;
+}
+
+/** Total walked length of the route segments in the scene (metres). */
+export function routeLength3D(segments: readonly RouteSegment3D[]): number {
+  return segments.reduce((total, segment) => total + polylineLength3D(segment.points), 0);
+}
+
+/**
+ * When each segment starts and how long it takes, so the route draws on continuously from
+ * source to destination over `totalDurationMs` (DESIGN.md §9.4, `motion.route`).
+ */
+export function revealWindows(
+  segments: readonly RouteSegment3D[],
+  totalDurationMs: number,
+): readonly RevealWindow[] {
+  const total = routeLength3D(segments);
+  let travelled = 0;
+  return segments.map((segment) => {
+    const length = polylineLength3D(segment.points);
+    const window = {
+      delayMs: total > 0 ? (travelled / total) * totalDurationMs : 0,
+      durationMs: total > 0 ? (length / total) * totalDurationMs : 0,
+    };
+    travelled += length;
+    return window;
+  });
+}

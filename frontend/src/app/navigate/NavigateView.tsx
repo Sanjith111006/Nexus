@@ -461,6 +461,8 @@ function NavigateWorkspace({ mapData, mapStatus, onRetryMap }: WorkspaceProps) {
           <BuildingScene3D
             {...mapProps}
             fitInsets={fitInsets}
+            previousRoute={isCalculating ? drawn : (blockedRoute ?? ghostRoute)}
+            pulseEdgeIds={pulseEdgeIds}
             className="size-full"
             fallback={flat}
             onFallback={() => {

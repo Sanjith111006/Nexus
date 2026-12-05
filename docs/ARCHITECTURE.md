@@ -286,11 +286,12 @@ Next.js server features are used only for layout, routing and static rendering. 
   | `building`, `floors`, `nodes`, `edges`, `locations` | ✅ | ✅ | `/map` payload; edge `blocked`/`blockedReason`/`available` are the statuses |
   | `selectedFloorId` | ✅ | ✅ | Floor drawn (2D) or focused (3D); the page owns floor switching |
   | `route` | ✅ | ✅ | N2 route or N3 A\* result (`nodeIds`, `edgeIds`) |
-  | `comparisonRoute`, `previousRoute` | ✅ | — | Dijkstra result (dashed) and the reroute ghost (inactive) |
+  | `comparisonRoute` | ✅ | — | Dijkstra result (dashed) |
+  | `previousRoute` | ✅ | ✅ | Reroute ghost (inactive) |
   | `focusNodeIds` | ✅ | — | Frame an instruction step instead of the whole route |
   | `selectedLocationId`, `selectedNodeId`, `selectedEdgeId` | ✅ | location only | Selection highlight (node/edge: Admin preview) |
   | `layers.graph`, `exploration.visitedNodeIds` | ✅ | — | Admin/Algorithms graph layer and explored-node overlay |
-  | `pulseEdgeIds` | ✅ | — | Blocked badges that pulse once (reroute) |
+  | `pulseEdgeIds` | ✅ | ✅ | Blocked badges (2D) / markers (3D) that pulse once (reroute) |
   | `pickMode` + `onNodePick` | ✅ | — | Map-pick for From/To |
   | `onLocationSelect`, `onFloorChange` | ✅ | ✅ | Room chosen; "To 2 ↑" badge (2D) or floor label (3D) activated |
   | `overlays` | ✅ | — | Page-owned overlays (FloorSelector, 2D/3D toggle) |
@@ -837,6 +838,7 @@ MVP choices that keep these doors open: the engine is isolated and stateless; al
 | 1.1 | 2026-11-29 | Added the backend foundation: typed environment configuration, health-only Actuator, RFC 9457 error handling, request correlation, stateless endpoint security, CORS, and local-only OpenAPI documentation. |
 | 1.0 | 2026-11-29 | Initial architecture derived from PRD.md v1.0, DESIGN.md v1.0 and the NEXUS Blueprint |
 | 1.1 | 2026-11-29 | Frontend: Tailwind v4 theme lives in `src/styles/tokens.css`; added `@testing-library/jest-dom` (dev) — approved by the project owner (Person 3), 2026-11-29 |
+| 1.5 | 2026-12-05 | §4.5 IC1: `BuildingScene` gains `previousRoute` and `pulseEdgeIds` so the reroute sequence (DESIGN §9.6) also shows in 3D; 3D routes draw on (§9.4) — by Person 3, **needs Person 1's approval** |
 | 1.4 | 2026-12-03 | §4.5 IC1: added `fitInsets` (2D and 3D) and `decorative` (2D) — by Person 3, **needs Person 1's approval**. Routing engine: JaCoCo (build-only plugin) enforces the AGENTS.md §11 90 % line-coverage rule in `mvn verify`; all-pairs tests now also run on the seed loaded through `GraphLoader` (T5.6) |
 | 1.3 | 2026-11-30 | §4.5: IC1 prop list for `FloorPlanMap` and `BuildingScene` written by Person 3 — ✅ **approved by Person 1** (IC1 consumer), 2026-12-01. Installed the approved `three` and `@react-three/fiber` (Drei not needed) |
 | 1.2 | 2026-11-29 | Branching: everyone works on `main`; removed `feature/*` and `integration` branches (§9.1, §15.3, §16.1, AD6), matching AGENTS.md §12.2 — approved by the project owner (Person 3), 2026-11-29 |

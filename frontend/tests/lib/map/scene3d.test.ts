@@ -3,6 +3,8 @@ import {
   cameraForFloor,
   floorOpacity,
   floorSlabBox,
+  revealWindows,
+  routeLength3D,
   isSegmentActive,
   roomBox,
   routeSegments3D,
@@ -74,5 +76,16 @@ describe("3D scene helpers", () => {
     // The building's bounding sphere fits inside the vertical field of view.
     const radius = Math.hypot(40, 24, 4 + 0.8) / 2;
     expect(radius / distance(square)).toBeLessThan(Math.sin((22.5 * Math.PI) / 180));
+  });
+
+  it("draws segments on one after another in proportion to their length", () => {
+    const segments = routeSegments3D(frame, ROUTE, nodesById, floorsById);
+    const total = routeLength3D(segments);
+    // Ground run 28 m, lift 4 m (straight up), upper run 18 m.
+    expect(total).toBeCloseTo(50);
+    const windows = revealWindows(segments, 1000);
+    expect(windows.map((w) => Math.round(w.delayMs))).toEqual([0, 560, 640]);
+    expect(windows.map((w) => Math.round(w.durationMs))).toEqual([560, 80, 360]);
+    expect(revealWindows([], 1000)).toEqual([]);
   });
 });
