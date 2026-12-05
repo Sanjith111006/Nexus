@@ -20,11 +20,12 @@ export function AccountMenu() {
   }
 
   async function handleLogout() {
+    // Leave Admin first: once the user is a guest, AdminGate would send them to the login page.
+    if (pathname.startsWith("/admin")) {
+      router.replace("/");
+    }
     await logout().catch(() => undefined);
     showToast({ tone: "success", message: "You're logged out." });
-    if (pathname.startsWith("/admin")) {
-      router.push("/");
-    }
   }
 
   return (

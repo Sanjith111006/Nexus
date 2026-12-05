@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { securityHeaders } from "./src/lib/securityHeaders";
 
 /**
  * The browser calls the API on the frontend's own origin (`/api/*`); Next.js rewrites those
@@ -16,6 +17,20 @@ const nextConfig: NextConfig = {
       return [];
     }
     return [{ source: "/api/:path*", destination: `${apiOrigin}/api/:path*` }];
+  },
+  // ARCHITECTURE.md §14.2 — on every page (T20.2).
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          ...securityHeaders({
+            wsUrl: process.env.NEXT_PUBLIC_WS_URL,
+            production: process.env.NODE_ENV === "production",
+          }),
+        ],
+      },
+    ];
   },
 };
 

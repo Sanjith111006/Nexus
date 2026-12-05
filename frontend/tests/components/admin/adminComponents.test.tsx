@@ -134,6 +134,22 @@ describe("EntityDrawer (T15.6)", () => {
     expect(name).toHaveValue("Lobby");
   });
 
+  it("shows a toast with the reason when a save fails (PRD §10.6)", async () => {
+    const user = userEvent.setup();
+    renderDrawer(() =>
+      Promise.reject(
+        new ApiError({
+          status: 409,
+          code: "DUPLICATE",
+          message: "A floor with level 0 already exists.",
+        }),
+      ),
+    );
+    await user.click(screen.getByRole("button", { name: "Save floor" }));
+    expect(await screen.findAllByText("A floor with level 0 already exists.")).toHaveLength(2);
+    expect(screen.getByLabelText("Name")).toHaveValue("Ground");
+  });
+
   it("offers to reload on VERSION_CONFLICT", async () => {
     const user = userEvent.setup();
     const { onReload } = renderDrawer(() =>

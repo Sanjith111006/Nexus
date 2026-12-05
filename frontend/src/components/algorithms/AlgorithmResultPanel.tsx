@@ -105,11 +105,14 @@ function Metric({
   return (
     <div>
       <dt className="text-caption text-fg-secondary">{label}</dt>
-      <dd className="mt-1 flex items-baseline gap-2 font-mono text-data text-fg-primary figures-tabular">
-        {value}
-        {tag ? <TagChip tag={tag} /> : null}
+      {/* A <dl> group may hold only <dt>/<dd>, so the hint lives inside the <dd> (axe definition-list). */}
+      <dd className="mt-1">
+        <span className="flex items-baseline gap-2 font-mono text-data text-fg-primary figures-tabular">
+          {value}
+          {tag ? <TagChip tag={tag} /> : null}
+        </span>
+        {hint ? <span className="mt-1 block text-caption text-fg-secondary">{hint}</span> : null}
       </dd>
-      {hint ? <p className="mt-1 text-caption text-fg-secondary">{hint}</p> : null}
     </div>
   );
 }

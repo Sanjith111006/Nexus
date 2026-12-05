@@ -223,6 +223,9 @@ function NavigateWorkspace({ mapData, mapStatus, onRetryMap }: WorkspaceProps) {
       },
       { inputKey, relaxed },
     );
+    // Every outcome shows in the route panel, so open its drawer (bp.md–bp.xl) for no-route,
+    // "already there" and errors too — not only for a found route.
+    setRightOpen(true);
     if (!response) {
       setAnnouncement(ROUTE_MESSAGES.failed);
       return;
@@ -242,7 +245,6 @@ function NavigateWorkspace({ mapData, mapStatus, onRetryMap }: WorkspaceProps) {
       return;
     }
     setAnnouncement(formatRouteAnnouncement(response));
-    setRightOpen(true);
     const firstFloor = response.floorIds[0];
     if (firstFloor !== undefined && firstFloor !== floorId) session.update({ floorId: firstFloor });
   }
@@ -312,6 +314,10 @@ function NavigateWorkspace({ mapData, mapStatus, onRetryMap }: WorkspaceProps) {
             onClear={(role) => session.update({ [role]: null })}
             onSwap={session.swapEndpoints}
             onPickOnMap={(role) => setPickingRole((current) => (current === role ? null : role))}
+            errors={{
+              from: to && !from ? "Choose a start." : null,
+              to: from && !to ? "Choose a destination." : null,
+            }}
           />
         </section>
         {/* DESIGN.md §11.5: the wheelchair switch is on the first screen at every breakpoint. */}
