@@ -106,6 +106,15 @@ describe("Navigate page", () => {
     });
   });
 
+  it("marks the missing endpoint inline once the other is chosen (PRD §10.3)", async () => {
+    respond(fetchMock);
+    setLocation("/navigate", "building=1&from=l11");
+    renderNavigate();
+    const to = await screen.findByRole("combobox", { name: "To" });
+    await waitFor(() => expect(to).toHaveAccessibleDescription("Choose a destination."));
+    expect(screen.getByRole("button", { name: "Get route" })).toBeDisabled();
+  });
+
   it("writes chosen preferences to the URL", async () => {
     respond(fetchMock);
     setLocation("/navigate", "building=1");

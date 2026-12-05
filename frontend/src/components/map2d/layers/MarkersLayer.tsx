@@ -149,7 +149,8 @@ export function TransitionBadgesLayer({
       {transitions.map((transition) => {
         const p = project(transform, transition.node);
         const arrow = transition.direction === "up" ? "↑" : "↓";
-        const label = `Continue on ${transition.targetFloor.name}, ${transition.direction}`;
+        // WCAG 2.5.3 (Label in Name): the accessible name starts with the visible "To 2 ↑".
+        const label = `To ${transition.targetFloor.shortLabel} ${arrow}: continue on ${transition.targetFloor.name}, ${transition.direction}`;
         const activate = () => onActivate?.(transition.targetFloor.id);
         const onKeyDown = (event: KeyboardEvent<SVGGElement>) => {
           if (event.key === "Enter" || event.key === " ") {

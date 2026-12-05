@@ -155,7 +155,9 @@ export function EntityDrawer({
         showSummary(unmatched.length > 0 ? unmatched.join(" ") : error.message);
       } else if (error.status >= 400 && error.status < 500) {
         // 4xx `detail` is written for users (API.md §4.1), e.g. DUPLICATE or GRAPH_RULE_VIOLATION.
+        // PRD §10.6 "Save failed": a toast with the reason, and the form keeps the input.
         showSummary(error.message);
+        showToast({ tone: "danger", message: error.message });
       } else {
         showSummary(ADMIN_MESSAGES.saveFailed);
         showToast({ tone: "danger", message: ADMIN_MESSAGES.saveFailed });

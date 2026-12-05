@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { useDeferredLoading } from "@/hooks/useDeferredLoading";
 import type { MapView } from "@/state/navigateParams";
 
 /** Shared map-area states for Navigate, Explore and Algorithms (DESIGN.md §8.1 "Map"). */
@@ -44,14 +45,22 @@ export function MapStage({
   emptyFloor = false,
   children,
 }: MapStageProps) {
+  // DESIGN.md §8.2: the spinner appears only if loading takes over 300 ms; the grid shows at once.
+  const showSpinner = useDeferredLoading(status === "loading");
   if (status === "loading") {
     return (
-      <div role="status" className="relative flex size-full items-center justify-center">
+      <div
+        role="status"
+        aria-label={MAP_MESSAGES.loading}
+        className="relative flex size-full items-center justify-center"
+      >
         <PlanGrid />
-        <div className="relative flex flex-col items-center gap-2 text-fg-secondary">
-          <Spinner size="xl" />
-          <span className="text-caption">{MAP_MESSAGES.loading}</span>
-        </div>
+        {showSpinner ? (
+          <div className="relative flex flex-col items-center gap-2 text-fg-secondary">
+            <Spinner size="xl" />
+            <span className="text-caption">{MAP_MESSAGES.loading}</span>
+          </div>
+        ) : null}
       </div>
     );
   }

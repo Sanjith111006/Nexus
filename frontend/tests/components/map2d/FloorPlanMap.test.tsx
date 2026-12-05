@@ -105,7 +105,7 @@ describe("FloorPlanMap", () => {
     expect(screen.queryByRole("img", { name: "To" })).not.toBeInTheDocument();
     expect(document.querySelectorAll("[data-chevron]").length).toBeGreaterThan(0);
 
-    const transition = screen.getByRole("button", { name: "Continue on Floor 1, up" });
+    const transition = screen.getByRole("button", { name: "To 1 ↑: continue on Floor 1, up" });
     expect(transition).toHaveTextContent("To 1 ↑");
     await user.click(transition);
     expect(onFloorChange).toHaveBeenCalledWith(2);
@@ -113,7 +113,7 @@ describe("FloorPlanMap", () => {
     rerenderMap({ selectedFloorId: 2 });
     expect(screen.getByRole("img", { name: "To" })).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: "From" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Continue on/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /continue on/ })).not.toBeInTheDocument();
   });
 
   it("frames the route and offers reset to route", () => {
